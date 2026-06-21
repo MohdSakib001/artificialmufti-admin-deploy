@@ -1,36 +1,405 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Artificial Mufti — Admin Panel
 
-## Getting Started
+The admin panel for the Artificial Mufti platform. Provides content management, user oversight, fatwa moderation, analytics, and configuration for the AI-powered Islamic knowledge platform.
 
-First, run the development server:
+---
+
+# Tech Stack
+
+- Next.js 16 (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS v4
+- ESLint
+
+---
+
+# Branching Strategy
+
+## Branch Environments
+
+### `main`
+
+Production environment.
+
+- Mirrors the live admin panel deployment.
+- Only release-ready and thoroughly tested code is allowed.
+- Protected branch.
+
+### `dev`
+
+Development environment.
+
+- All features and bug fixes merge into this branch first.
+- Used for QA and integration testing.
+
+---
+
+## Branch Naming Convention
+
+Always create branches from `dev` unless handling a production hotfix.
+
+### Feature
+
+```bash
+feat/username-feature-name
+```
+
+Example:
+
+```bash
+feat/sakib-fatwa-moderation
+```
+
+### Bug Fix
+
+```bash
+fix/username-fix-name
+```
+
+Example:
+
+```bash
+fix/sakib-dashboard-crash
+```
+
+### Hotfix
+
+```bash
+hotfix/username-issue-name
+```
+
+Example:
+
+```bash
+hotfix/sakib-auth-bypass
+```
+
+### Release
+
+```bash
+release/vX.Y.Z
+```
+
+Example:
+
+```bash
+release/v1.2.0
+```
+
+---
+
+# Pull Request Rules
+
+## Mandatory Requirements
+
+- No direct commits to `main`.
+- No direct commits to `dev`.
+- Every change must go through a Pull Request.
+- Minimum one approval required before merge.
+- CI/CD checks must pass.
+- Branch must be up-to-date with target branch.
+
+---
+
+## PR Title Format
+
+```bash
+feat: add fatwa moderation queue
+fix: resolve session expiry redirect
+refactor: simplify analytics data fetching
+chore: update dependencies
+```
+
+---
+
+# Commit Message Convention
+
+We follow Conventional Commits.
+
+## Feature
+
+```bash
+feat: add user ban management
+```
+
+## Bug Fix
+
+```bash
+fix: resolve pagination offset error
+```
+
+## Refactor
+
+```bash
+refactor: extract shared table component
+```
+
+## Chore
+
+```bash
+chore: upgrade next to 16.2.9
+```
+
+## Documentation
+
+```bash
+docs: update environment variable reference
+```
+
+---
+
+# Local Development Setup
+
+## Prerequisites
+
+- Node.js 20+
+- npm
+
+---
+
+## Install Dependencies
+
+```bash
+npm install
+```
+
+---
+
+## Start Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Build for Production
 
-## Learn More
+```bash
+npm run build
+npm start
+```
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Environment Variables
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Rules
 
-## Deploy on Vercel
+- Never commit `.env` files.
+- Never expose secrets in source code.
+- Maintain separate environments:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+.env.development
+.env.staging
+.env.production
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Required Variables
+
+```env
+NEXT_PUBLIC_API_BASE_URL=
+NEXTAUTH_SECRET=
+NEXTAUTH_URL=
+FIREBASE_API_KEY=
+FIREBASE_PROJECT_ID=
+SENTRY_DSN=
+```
+
+---
+
+# Code Quality Standards
+
+## Linting
+
+All code must pass lint checks.
+
+```bash
+npm run lint
+```
+
+## Type Checking
+
+```bash
+npx tsc --noEmit
+```
+
+---
+
+# Folder Structure
+
+```text
+app/
+├── (auth)/
+├── (dashboard)/
+├── api/
+├── globals.css
+├── layout.tsx
+└── page.tsx
+
+src/
+├── components/
+├── constants/
+├── hooks/
+├── lib/
+├── services/
+├── store/
+├── types/
+└── utils/
+```
+
+---
+
+# Security Guidelines
+
+## Never Commit
+
+- API Keys
+- Access Tokens
+- Service Credentials
+- Firebase Admin Credentials
+- NextAuth secrets
+
+## Always
+
+- Validate and sanitize all form inputs.
+- Enforce role-based access control on every route.
+- Use server-side session validation for protected pages.
+- Follow least-privilege access principles.
+
+---
+
+# Dependency Management
+
+Before adding a package:
+
+- Verify maintenance status.
+- Check weekly downloads.
+- Check security advisories.
+- Confirm Next.js / React 19 compatibility.
+
+Install with:
+
+```bash
+npm install package-name
+```
+
+---
+
+# Error Monitoring
+
+Production errors should be monitored using:
+
+- Sentry
+
+Requirements:
+
+- Log all critical failures.
+- Track API failures.
+- Monitor uncaught exceptions.
+
+---
+
+# Release Process
+
+## Step 1
+
+Create release branch:
+
+```bash
+release/vX.Y.Z
+```
+
+## Step 2
+
+QA testing.
+
+## Step 3
+
+Fix release issues.
+
+## Step 4
+
+Merge release branch into `main`.
+
+## Step 5
+
+Tag release:
+
+```bash
+vX.Y.Z
+```
+
+## Step 6
+
+Deploy to production (Vercel or self-hosted).
+
+## Step 7
+
+Merge back into `dev`.
+
+---
+
+# Hotfix Process
+
+For critical production issues:
+
+1. Branch from `main`.
+2. Create hotfix branch.
+3. Apply fix.
+4. Review and test.
+5. Merge into `main`.
+6. Merge into `dev`.
+7. Deploy immediately.
+
+---
+
+# Branch Cleanup
+
+After successful merge:
+
+- Delete feature branch.
+- Delete fix branch.
+- Delete release branch.
+- Delete hotfix branch.
+
+---
+
+# Documentation Standards
+
+Any major change must update:
+
+- README
+- API documentation
+- Environment variables documentation
+- Release notes
+
+---
+
+# Ownership
+
+Every feature must have:
+
+- Assigned developer
+- Assigned reviewer
+- Linked task/ticket
+- Clear acceptance criteria
+
+---
+
+# Definition of Done
+
+A task is considered complete only when:
+
+- Code is implemented.
+- Code reviewed.
+- Tests pass.
+- CI passes.
+- Documentation updated.
+- QA approved.
+- Merged into target branch.
+- Branch deleted.
