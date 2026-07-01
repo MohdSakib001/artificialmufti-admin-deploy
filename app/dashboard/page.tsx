@@ -41,19 +41,19 @@ const USERS: User[] = [
 export default function DashboardPage() {
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold text-gray-900">Overview</h1>
+      <h1 className="text-xl font-semibold text-foreground">Overview</h1>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {STATS.map((stat) => (
           <Card key={stat.label}>
-            <p className="text-sm text-gray-500">{stat.label}</p>
-            <p className="text-2xl font-semibold text-gray-900 mt-1">{stat.value}</p>
+            <p className="text-sm text-muted-foreground">{stat.label}</p>
+            <p className="text-2xl font-semibold text-foreground mt-1">{stat.value}</p>
           </Card>
         ))}
       </div>
 
       <Card>
-        <h2 className="text-sm font-medium text-gray-700 mb-4">Recent Users</h2>
+        <h2 className="text-sm font-medium text-foreground mb-4">Recent Users</h2>
         <Table columns={COLUMNS} data={USERS} />
       </Card>
     </div>
