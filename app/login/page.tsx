@@ -12,7 +12,7 @@ export default function LoginPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    router.push("/dashboard");
+    router.push("/dashboard/users");
   }
 
   return (

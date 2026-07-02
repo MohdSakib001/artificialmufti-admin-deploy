@@ -10,7 +10,7 @@ import Drawer from "@/components/ui/Drawer";
 import Spinner from "@/components/ui/Spinner";
 import Alert from "@/components/ui/Alert";
 import UserDetailPanel from "@/components/users/UserDetailPanel";
-import { useUsers } from "@/hooks/useUsers";
+import { useUsers } from "@/hooks/users/useUsers";
 import { AdminUserListItem } from "@/services/users/user.types";
 import { formatDateTime } from "@/utils/format/date";
 

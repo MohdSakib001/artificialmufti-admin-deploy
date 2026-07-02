@@ -5,7 +5,7 @@ import Textarea from "@/components/ui/Textarea";
 import RadioGroup from "@/components/ui/RadioGroup";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
-import { useConversationForm } from "@/hooks/useConversationForm";
+import { useConversationForm } from "@/hooks/chat/useConversationForm";
 import { Conversation } from "@/services/chat/conversation.types";
 
 const PINNED_OPTIONS = [

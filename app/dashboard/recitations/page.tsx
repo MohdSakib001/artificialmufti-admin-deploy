@@ -13,9 +13,9 @@ import IconButton from "@/components/ui/IconButton";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { PencilIcon, TrashIcon } from "@/components/ui/icons";
 import RecitationForm from "@/components/recitations/RecitationForm";
-import { useRecitations } from "@/hooks/useRecitations";
-import { useRecitationDetail } from "@/hooks/useRecitationDetail";
-import { useDeleteRecitation } from "@/hooks/useDeleteRecitation";
+import { useRecitations } from "@/hooks/recitations/useRecitations";
+import { useRecitationDetail } from "@/hooks/recitations/useRecitationDetail";
+import { useDeleteRecitation } from "@/hooks/recitations/useDeleteRecitation";
 import { RecitationListItem } from "@/services/recitations/recitation.types";
 import { formatDuration } from "@/utils/format/duration";
 

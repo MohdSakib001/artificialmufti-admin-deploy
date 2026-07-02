@@ -14,9 +14,9 @@ import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { PencilIcon, TrashIcon, PaperAirplaneIcon } from "@/components/ui/icons";
 import TemplateForm from "@/components/notifications/TemplateForm";
 import SendNotificationForm from "@/components/notifications/SendNotificationForm";
-import { useNotificationTemplates } from "@/hooks/useNotificationTemplates";
-import { useNotificationTemplateDetail } from "@/hooks/useNotificationTemplateDetail";
-import { useDeleteNotificationTemplate } from "@/hooks/useDeleteNotificationTemplate";
+import { useNotificationTemplates } from "@/hooks/notifications/useNotificationTemplates";
+import { useNotificationTemplateDetail } from "@/hooks/notifications/useNotificationTemplateDetail";
+import { useDeleteNotificationTemplate } from "@/hooks/notifications/useDeleteNotificationTemplate";
 import { NotificationTemplate } from "@/services/notifications/notification.types";
 import { formatDateTime } from "@/utils/format/date";
 

@@ -15,8 +15,8 @@ import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { PencilIcon, TrashIcon } from "@/components/ui/icons";
 import RadioGroup from "@/components/ui/RadioGroup";
 import MuslimNameForm from "@/components/muslim-names/MuslimNameForm";
-import { useMuslimNames } from "@/hooks/useMuslimNames";
-import { useDeleteMuslimName } from "@/hooks/useDeleteMuslimName";
+import { useMuslimNames } from "@/hooks/muslim-names/useMuslimNames";
+import { useDeleteMuslimName } from "@/hooks/muslim-names/useDeleteMuslimName";
 import { MuslimName } from "@/services/muslim-names/muslim-name.types";
 import { formatDateTime } from "@/utils/format/date";
 

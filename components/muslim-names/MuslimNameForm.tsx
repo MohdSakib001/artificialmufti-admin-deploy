@@ -5,7 +5,7 @@ import Textarea from "@/components/ui/Textarea";
 import RadioGroup from "@/components/ui/RadioGroup";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
-import { useMuslimNameForm } from "@/hooks/useMuslimNameForm";
+import { useMuslimNameForm } from "@/hooks/muslim-names/useMuslimNameForm";
 import { MuslimName } from "@/services/muslim-names/muslim-name.types";
 
 const GENDER_OPTIONS = [

@@ -16,8 +16,8 @@ import RadioGroup from "@/components/ui/RadioGroup";
 import { PencilIcon, TrashIcon } from "@/components/ui/icons";
 import ConversationForm from "@/components/chat/ConversationForm";
 import MessagesPanel from "@/components/chat/MessagesPanel";
-import { useConversations } from "@/hooks/useConversations";
-import { useDeleteConversation } from "@/hooks/useDeleteConversation";
+import { useConversations } from "@/hooks/chat/useConversations";
+import { useDeleteConversation } from "@/hooks/chat/useDeleteConversation";
 import { Conversation } from "@/services/chat/conversation.types";
 import { formatDateTime } from "@/utils/format/date";
 

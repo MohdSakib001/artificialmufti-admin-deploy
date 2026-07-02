@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { MessageService } from "@/services/chat/message.service";
 import { Message, MessageRole } from "@/services/chat/message.types";
-import { useDebouncedValue } from "./useDebouncedValue";
+import { useDebouncedValue } from "../shared/useDebouncedValue";
 
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 350;

@@ -1,50 +1,48 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MuslimNameService } from "@/services/muslim-names/muslim-name.service";
-import { MuslimName, MuslimNameGender } from "@/services/muslim-names/muslim-name.types";
-import { useDebouncedValue } from "./useDebouncedValue";
+import { NotificationService } from "@/services/notifications/notification.service";
+import { NotificationTemplate } from "@/services/notifications/notification.types";
+import { useDebouncedValue } from "../shared/useDebouncedValue";
 
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 350;
 
-export function useMuslimNames() {
+export function useNotificationTemplates() {
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebouncedValue(searchInput.trim(), SEARCH_DEBOUNCE_MS);
-  const [gender, setGender] = useState<MuslimNameGender | "all">("all");
   const [reloadToken, setReloadToken] = useState(0);
 
-  const [names, setNames] = useState<MuslimName[]>([]);
+  const [templates, setTemplates] = useState<NotificationTemplate[]>([]);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Any time the (debounced) search term or gender filter changes, results start over from page 1.
+  // Any time the (debounced) search term changes, results start over from page 1.
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, gender]);
+  }, [debouncedSearch]);
 
   useEffect(() => {
     let cancelled = false;
     setIsLoading(true);
     setError(null);
 
-    MuslimNameService.listNames({
+    NotificationService.listTemplates({
       page,
       pageSize: PAGE_SIZE,
       search: debouncedSearch || undefined,
-      gender: gender === "all" ? undefined : gender,
     }).then((response) => {
       if (cancelled) return;
 
       if (response.success && response.data) {
-        setNames(response.data.names);
+        setTemplates(response.data.templates);
         setTotal(response.data.total);
       } else {
-        setNames([]);
+        setTemplates([]);
         setTotal(0);
-        setError(response.error ?? "Failed to load names");
+        setError(response.error ?? "Failed to load notifications");
       }
       setIsLoading(false);
     });
@@ -52,12 +50,12 @@ export function useMuslimNames() {
     return () => {
       cancelled = true;
     };
-  }, [page, debouncedSearch, gender, reloadToken]);
+  }, [page, debouncedSearch, reloadToken]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return {
-    names,
+    templates,
     total,
     totalPages,
     page,
@@ -65,8 +63,6 @@ export function useMuslimNames() {
     pageSize: PAGE_SIZE,
     search: searchInput,
     setSearch: setSearchInput,
-    gender,
-    setGender,
     isSearchPending: searchInput.trim() !== debouncedSearch,
     isLoading,
     error,

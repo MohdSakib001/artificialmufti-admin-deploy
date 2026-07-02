@@ -1,51 +1,48 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { TasbeehSessionService } from "@/services/tasbeeh-sessions/tasbeeh-session.service";
-import { TasbeehSession } from "@/services/tasbeeh-sessions/tasbeeh-session.types";
-import { useDebouncedValue } from "./useDebouncedValue";
+import { RecitationService } from "@/services/recitations/recitation.service";
+import { RecitationListItem } from "@/services/recitations/recitation.types";
+import { useDebouncedValue } from "../shared/useDebouncedValue";
 
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 350;
 
-export function useTasbeehSessions() {
+export function useRecitations() {
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebouncedValue(searchInput.trim(), SEARCH_DEBOUNCE_MS);
-  const [userIdInput, setUserIdInput] = useState("");
-  const debouncedUserId = useDebouncedValue(userIdInput.trim(), SEARCH_DEBOUNCE_MS);
   const [reloadToken, setReloadToken] = useState(0);
 
-  const [sessions, setSessions] = useState<TasbeehSession[]>([]);
+  const [recitations, setRecitations] = useState<RecitationListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Any time the (debounced) search term or user filter changes, results start over from page 1.
+  // Any time the (debounced) search term changes, results start over from page 1.
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, debouncedUserId]);
+  }, [debouncedSearch]);
 
   useEffect(() => {
     let cancelled = false;
     setIsLoading(true);
     setError(null);
 
-    TasbeehSessionService.listSessions({
+    RecitationService.listRecitations({
       page,
       pageSize: PAGE_SIZE,
       search: debouncedSearch || undefined,
-      user_id: debouncedUserId || undefined,
     }).then((response) => {
       if (cancelled) return;
 
       if (response.success && response.data) {
-        setSessions(response.data.sessions);
+        setRecitations(response.data.recitations);
         setTotal(response.data.total);
       } else {
-        setSessions([]);
+        setRecitations([]);
         setTotal(0);
-        setError(response.error ?? "Failed to load sessions");
+        setError(response.error ?? "Failed to load recitations");
       }
       setIsLoading(false);
     });
@@ -53,12 +50,12 @@ export function useTasbeehSessions() {
     return () => {
       cancelled = true;
     };
-  }, [page, debouncedSearch, debouncedUserId, reloadToken]);
+  }, [page, debouncedSearch, reloadToken]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return {
-    sessions,
+    recitations,
     total,
     totalPages,
     page,
@@ -66,8 +63,6 @@ export function useTasbeehSessions() {
     pageSize: PAGE_SIZE,
     search: searchInput,
     setSearch: setSearchInput,
-    userId: userIdInput,
-    setUserId: setUserIdInput,
     isSearchPending: searchInput.trim() !== debouncedSearch,
     isLoading,
     error,

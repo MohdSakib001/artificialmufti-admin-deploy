@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Badge from "@/components/ui/Badge";
 import Alert from "@/components/ui/Alert";
 import Spinner from "@/components/ui/Spinner";
-import { useUserDetail } from "@/hooks/useUserDetail";
+import { useUserDetail } from "@/hooks/users/useUserDetail";
 import { AdminUserDetail, SubscriptionPlanId, SubscriptionStatus } from "@/services/users/user.types";
 import { formatDateTime } from "@/utils/format/date";
 

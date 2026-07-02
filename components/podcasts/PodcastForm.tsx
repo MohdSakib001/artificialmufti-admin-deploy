@@ -4,7 +4,7 @@ import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
-import { usePodcastForm } from "@/hooks/usePodcastForm";
+import { usePodcastForm } from "@/hooks/podcasts/usePodcastForm";
 import { Podcast } from "@/services/podcasts/podcast.types";
 
 interface PodcastFormProps {

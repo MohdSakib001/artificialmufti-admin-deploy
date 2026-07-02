@@ -6,7 +6,7 @@ import RadioGroup from "@/components/ui/RadioGroup";
 import KeyValueInput from "@/components/ui/KeyValueInput";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
-import { useMessageForm } from "@/hooks/useMessageForm";
+import { useMessageForm } from "@/hooks/chat/useMessageForm";
 import { Message } from "@/services/chat/message.types";
 
 const ROLE_OPTIONS = [

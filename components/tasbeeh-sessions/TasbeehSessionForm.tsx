@@ -4,7 +4,7 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
 import UserSelect from "@/components/shared/UserSelect";
-import { useTasbeehSessionForm } from "@/hooks/useTasbeehSessionForm";
+import { useTasbeehSessionForm } from "@/hooks/tasbeeh-sessions/useTasbeehSessionForm";
 import { TasbeehSession } from "@/services/tasbeeh-sessions/tasbeeh-session.types";
 
 interface TasbeehSessionFormProps {

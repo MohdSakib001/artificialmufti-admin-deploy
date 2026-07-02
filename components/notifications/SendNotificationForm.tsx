@@ -7,7 +7,7 @@ import KeyValueInput from "@/components/ui/KeyValueInput";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
 import UserPicker from "./UserPicker";
-import { useNotificationForm } from "@/hooks/useNotificationForm";
+import { useNotificationForm } from "@/hooks/notifications/useNotificationForm";
 import { NotificationTemplate } from "@/services/notifications/notification.types";
 
 const TARGET_OPTIONS = [

@@ -13,8 +13,8 @@ import IconButton from "@/components/ui/IconButton";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { PencilIcon, TrashIcon } from "@/components/ui/icons";
 import TasbeehSessionForm from "@/components/tasbeeh-sessions/TasbeehSessionForm";
-import { useTasbeehSessions } from "@/hooks/useTasbeehSessions";
-import { useDeleteTasbeehSession } from "@/hooks/useDeleteTasbeehSession";
+import { useTasbeehSessions } from "@/hooks/tasbeeh-sessions/useTasbeehSessions";
+import { useDeleteTasbeehSession } from "@/hooks/tasbeeh-sessions/useDeleteTasbeehSession";
 import { TasbeehSession } from "@/services/tasbeeh-sessions/tasbeeh-session.types";
 import { formatDateTime } from "@/utils/format/date";
 

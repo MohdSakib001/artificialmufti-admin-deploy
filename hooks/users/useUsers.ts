@@ -1,51 +1,47 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { PodcastService } from "@/services/podcasts/podcast.service";
-import { Podcast } from "@/services/podcasts/podcast.types";
-import { useDebouncedValue } from "./useDebouncedValue";
+import { useEffect, useState } from "react";
+import { UserService } from "@/services/users/user.service";
+import { AdminUserListItem } from "@/services/users/user.types";
+import { useDebouncedValue } from "../shared/useDebouncedValue";
 
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 350;
 
-export function usePodcasts() {
+export function useUsers() {
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebouncedValue(searchInput.trim(), SEARCH_DEBOUNCE_MS);
-  const [categoryInput, setCategoryInput] = useState("");
-  const debouncedCategory = useDebouncedValue(categoryInput.trim(), SEARCH_DEBOUNCE_MS);
-  const [reloadToken, setReloadToken] = useState(0);
 
-  const [podcasts, setPodcasts] = useState<Podcast[]>([]);
+  const [users, setUsers] = useState<AdminUserListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Any time the (debounced) search term or category filter changes, results start over from page 1.
+  // Any time the (debounced) search term changes, results start over from page 1.
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, debouncedCategory]);
+  }, [debouncedSearch]);
 
   useEffect(() => {
     let cancelled = false;
     setIsLoading(true);
     setError(null);
 
-    PodcastService.listPodcasts({
+    UserService.listUsers({
       page,
       pageSize: PAGE_SIZE,
       search: debouncedSearch || undefined,
-      category: debouncedCategory || undefined,
     }).then((response) => {
       if (cancelled) return;
 
       if (response.success && response.data) {
-        setPodcasts(response.data.podcasts);
+        setUsers(response.data.users);
         setTotal(response.data.total);
       } else {
-        setPodcasts([]);
+        setUsers([]);
         setTotal(0);
-        setError(response.error ?? "Failed to load podcasts");
+        setError(response.error ?? "Failed to load users");
       }
       setIsLoading(false);
     });
@@ -53,12 +49,12 @@ export function usePodcasts() {
     return () => {
       cancelled = true;
     };
-  }, [page, debouncedSearch, debouncedCategory, reloadToken]);
+  }, [page, debouncedSearch]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return {
-    podcasts,
+    users,
     total,
     totalPages,
     page,
@@ -66,11 +62,8 @@ export function usePodcasts() {
     pageSize: PAGE_SIZE,
     search: searchInput,
     setSearch: setSearchInput,
-    category: categoryInput,
-    setCategory: setCategoryInput,
     isSearchPending: searchInput.trim() !== debouncedSearch,
     isLoading,
     error,
-    reload: useCallback(() => setReloadToken((t) => t + 1), []),
   };
 }

@@ -15,8 +15,8 @@ import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import RadioGroup from "@/components/ui/RadioGroup";
 import { PencilIcon, TrashIcon } from "@/components/ui/icons";
 import MessageForm from "@/components/chat/MessageForm";
-import { useMessages } from "@/hooks/useMessages";
-import { useDeleteMessage } from "@/hooks/useDeleteMessage";
+import { useMessages } from "@/hooks/chat/useMessages";
+import { useDeleteMessage } from "@/hooks/chat/useDeleteMessage";
 import { Message } from "@/services/chat/message.types";
 import { formatDateTime } from "@/utils/format/date";
 

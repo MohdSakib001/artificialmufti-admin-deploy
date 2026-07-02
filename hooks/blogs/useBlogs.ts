@@ -1,19 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { UserService } from "@/services/users/user.service";
-import { AdminUserListItem } from "@/services/users/user.types";
-import { useDebouncedValue } from "./useDebouncedValue";
+import { useCallback, useEffect, useState } from "react";
+import { BlogService } from "@/services/blogs/blog.service";
+import { BlogListItem } from "@/services/blogs/blog.types";
+import { useDebouncedValue } from "../shared/useDebouncedValue";
 
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 350;
 
-export function useUsers() {
+export function useBlogs() {
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebouncedValue(searchInput.trim(), SEARCH_DEBOUNCE_MS);
+  const [reloadToken, setReloadToken] = useState(0);
 
-  const [users, setUsers] = useState<AdminUserListItem[]>([]);
+  const [blogs, setBlogs] = useState<BlogListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +29,7 @@ export function useUsers() {
     setIsLoading(true);
     setError(null);
 
-    UserService.listUsers({
+    BlogService.listBlogs({
       page,
       pageSize: PAGE_SIZE,
       search: debouncedSearch || undefined,
@@ -36,12 +37,12 @@ export function useUsers() {
       if (cancelled) return;
 
       if (response.success && response.data) {
-        setUsers(response.data.users);
+        setBlogs(response.data.blogs);
         setTotal(response.data.total);
       } else {
-        setUsers([]);
+        setBlogs([]);
         setTotal(0);
-        setError(response.error ?? "Failed to load users");
+        setError(response.error ?? "Failed to load blogs");
       }
       setIsLoading(false);
     });
@@ -49,12 +50,12 @@ export function useUsers() {
     return () => {
       cancelled = true;
     };
-  }, [page, debouncedSearch]);
+  }, [page, debouncedSearch, reloadToken]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return {
-    users,
+    blogs,
     total,
     totalPages,
     page,
@@ -65,5 +66,6 @@ export function useUsers() {
     isSearchPending: searchInput.trim() !== debouncedSearch,
     isLoading,
     error,
+    reload: useCallback(() => setReloadToken((t) => t + 1), []),
   };
 }

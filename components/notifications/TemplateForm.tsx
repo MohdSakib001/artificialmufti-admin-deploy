@@ -5,7 +5,7 @@ import Textarea from "@/components/ui/Textarea";
 import KeyValueInput from "@/components/ui/KeyValueInput";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
-import { useNotificationTemplateForm } from "@/hooks/useNotificationTemplateForm";
+import { useNotificationTemplateForm } from "@/hooks/notifications/useNotificationTemplateForm";
 import { NotificationTemplate } from "@/services/notifications/notification.types";
 
 interface TemplateFormProps {

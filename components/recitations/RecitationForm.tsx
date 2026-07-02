@@ -4,7 +4,7 @@ import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
-import { useRecitationForm } from "@/hooks/useRecitationForm";
+import { useRecitationForm } from "@/hooks/recitations/useRecitationForm";
 import { Recitation } from "@/services/recitations/recitation.types";
 
 interface RecitationFormProps {
