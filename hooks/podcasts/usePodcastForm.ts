@@ -11,6 +11,7 @@ interface FieldErrors {
   description?: string;
   duration?: string;
   audio_url?: string;
+  image?: string;
   narrator?: string;
   category?: string;
   tags?: string;
@@ -31,11 +32,13 @@ export function usePodcastForm({ podcast, onSaved }: UsePodcastFormOptions) {
   const [description, setDescription] = useState(podcast?.description ?? "");
   const [duration, setDuration] = useState(podcast ? String(podcast.duration) : "");
   const [audioUrl, setAudioUrl] = useState(podcast?.audio_url ?? "");
+  const [image, setImage] = useState(podcast?.image ?? "");
   const [narrator, setNarrator] = useState(podcast?.narrator ?? "");
   const [category, setCategory] = useState(podcast?.category ?? "");
   const [tagsText, setTagsText] = useState(arrayToTagsText(podcast?.tags));
   const [listens, setListens] = useState(podcast ? String(podcast.listens) : "");
   const [publishedAt, setPublishedAt] = useState(toDatetimeLocalValue(podcast?.published_at));
+  const [archive, setArchive] = useState(podcast?.archive ?? false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [banner, setBanner] = useState<Banner | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,11 +48,13 @@ export function usePodcastForm({ podcast, onSaved }: UsePodcastFormOptions) {
     setDescription(podcast?.description ?? "");
     setDuration(podcast ? String(podcast.duration) : "");
     setAudioUrl(podcast?.audio_url ?? "");
+    setImage(podcast?.image ?? "");
     setNarrator(podcast?.narrator ?? "");
     setCategory(podcast?.category ?? "");
     setTagsText(arrayToTagsText(podcast?.tags));
     setListens(podcast ? String(podcast.listens) : "");
     setPublishedAt(toDatetimeLocalValue(podcast?.published_at));
+    setArchive(podcast?.archive ?? false);
     setFieldErrors({});
     setBanner(null);
   }, [podcast]);
@@ -75,11 +80,13 @@ export function usePodcastForm({ podcast, onSaved }: UsePodcastFormOptions) {
       description: description.trim(),
       duration: Number(duration),
       audio_url: audioUrl.trim(),
+      image: image.trim() || undefined,
       narrator: narrator.trim(),
       category: category.trim(),
       tags: tagsToArray(tagsText),
       listens: listens.trim() ? Number(listens) : undefined,
       published_at: fromDatetimeLocalValue(publishedAt),
+      archive,
     };
 
     const response = podcast
@@ -105,6 +112,8 @@ export function usePodcastForm({ podcast, onSaved }: UsePodcastFormOptions) {
     setDuration,
     audioUrl,
     setAudioUrl,
+    image,
+    setImage,
     narrator,
     setNarrator,
     category,
@@ -115,6 +124,8 @@ export function usePodcastForm({ podcast, onSaved }: UsePodcastFormOptions) {
     setListens,
     publishedAt,
     setPublishedAt,
+    archive,
+    setArchive,
     fieldErrors,
     banner,
     dismissBanner: () => setBanner(null),

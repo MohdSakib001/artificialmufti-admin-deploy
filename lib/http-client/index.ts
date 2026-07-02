@@ -86,8 +86,8 @@ class HttpClient {
     return this.handleResponse(this.axiosInstance.put(url, data));
   }
 
-  async delete<R>(url: string): Promise<ApiResponse<R>> {
-    return this.handleResponse(this.axiosInstance.delete(url));
+  async delete<R>(url: string, data?: unknown): Promise<ApiResponse<R>> {
+    return this.handleResponse(this.axiosInstance.delete(url, { data }));
   }
 
   /**

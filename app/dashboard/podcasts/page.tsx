@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
 import Table, { type Column } from "@/components/ui/Table";
@@ -12,10 +13,13 @@ import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
 import IconButton from "@/components/ui/IconButton";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import ImageLightbox from "@/components/ui/ImageLightbox";
 import { PencilIcon, TrashIcon } from "@/components/ui/icons";
 import PodcastForm from "@/components/podcasts/PodcastForm";
+import PodcastIndexImportDrawer from "@/components/podcasts/PodcastIndexImportDrawer";
 import { usePodcasts } from "@/hooks/podcasts/usePodcasts";
 import { useDeletePodcast } from "@/hooks/podcasts/useDeletePodcast";
+import { useBulkDeletePodcasts } from "@/hooks/podcasts/useBulkDeletePodcasts";
 import { Podcast } from "@/services/podcasts/podcast.types";
 import { formatDateTime } from "@/utils/format/date";
 import { formatDuration } from "@/utils/format/duration";
@@ -43,7 +47,12 @@ export default function PodcastsPage() {
   const [drawer, setDrawer] = useState<DrawerState>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Podcast | null>(null);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [importDrawerOpen, setImportDrawerOpen] = useState(false);
   const { isDeleting, deletePodcast } = useDeletePodcast();
+  const { isDeleting: isBulkDeleting, bulkDeletePodcasts } = useBulkDeletePodcasts();
 
   const closeDrawer = () => setDrawer(null);
 
@@ -60,7 +69,79 @@ export default function PodcastsPage() {
     }
   };
 
+  const toggleSelected = (id: string, checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  };
+
+  const confirmBulkDelete = async () => {
+    setDeleteError(null);
+    const response = await bulkDeletePodcasts(Array.from(selectedIds));
+    setBulkDeleteOpen(false);
+    if (response.success) {
+      setSelectedIds(new Set());
+      reload();
+    } else {
+      setDeleteError(response.error ?? "Failed to delete selected podcasts");
+    }
+  };
+
   const COLUMNS: Column<Podcast>[] = [
+    {
+      key: "__select",
+      label: (
+        <input
+          type="checkbox"
+          aria-label="Select all podcasts on this page"
+          checked={podcasts.length > 0 && selectedIds.size === podcasts.length}
+          onChange={(e) => setSelectedIds(e.target.checked ? new Set(podcasts.map((p) => p.id)) : new Set())}
+          className="w-3.5 h-3.5 accent-accent"
+        />
+      ),
+      render: (_value, row) => (
+        <div onClick={(e) => e.stopPropagation()}>
+          <input
+            type="checkbox"
+            aria-label={`Select ${row.title}`}
+            checked={selectedIds.has(row.id)}
+            onChange={(e) => toggleSelected(row.id, e.target.checked)}
+            className="w-3.5 h-3.5 accent-accent"
+          />
+        </div>
+      ),
+    },
+    {
+      key: "image",
+      label: "Image",
+      render: (value) =>
+        value ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setPreviewImage(String(value));
+            }}
+            className="block rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Image
+              src={String(value)}
+              alt=""
+              width={40}
+              height={40}
+              unoptimized
+              className="h-10 w-10 rounded object-cover border border-border hover:opacity-80 transition-opacity"
+            />
+          </button>
+        ) : (
+          <div className="h-10 w-10 rounded bg-muted flex items-center justify-center text-xs text-muted-foreground">
+            —
+          </div>
+        ),
+    },
     {
       key: "title",
       label: "Title",
@@ -71,6 +152,11 @@ export default function PodcastsPage() {
     { key: "duration", label: "Duration", render: (value) => formatDuration(value as number) },
     { key: "listens", label: "Listens", render: (value) => (value as number).toLocaleString() },
     { key: "published_at", label: "Published", render: (value) => formatDateTime(value as string) },
+    {
+      key: "archive",
+      label: "Archived",
+      render: (value) => (value ? <Badge variant="warning">Archived</Badge> : <span>—</span>),
+    },
     {
       key: "id",
       label: "Actions",
@@ -96,9 +182,14 @@ export default function PodcastsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold text-foreground">Podcasts</h1>
-        <Button type="button" onClick={() => setDrawer({ mode: "create" })}>
-          + New Podcast
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="outline" onClick={() => setImportDrawerOpen(true)}>
+            Import from PodcastIndex
+          </Button>
+          <Button type="button" onClick={() => setDrawer({ mode: "create" })}>
+            + New Podcast
+          </Button>
+        </div>
       </div>
 
       <Card>
@@ -128,6 +219,20 @@ export default function PodcastsPage() {
           </div>
           {isSearchPending && <Spinner label="Searching" />}
         </div>
+
+        {selectedIds.size > 0 && (
+          <div className="flex items-center justify-between gap-3 mb-4 rounded-lg border border-border-strong bg-surface px-4 py-2.5">
+            <span className="text-sm text-foreground">{selectedIds.size} selected</span>
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())}>
+                Clear
+              </Button>
+              <Button type="button" variant="danger" size="sm" onClick={() => setBulkDeleteOpen(true)}>
+                Delete selected
+              </Button>
+            </div>
+          </div>
+        )}
 
         {error && <Alert variant="error" message={error} onDismiss={() => {}} className="mb-4" />}
         {deleteError && (
@@ -186,6 +291,25 @@ export default function PodcastsPage() {
         isConfirming={isDeleting}
         onConfirm={confirmDelete}
         onCancel={() => setPendingDelete(null)}
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteOpen}
+        title="Delete selected podcasts"
+        message={`Delete ${selectedIds.size} selected podcast${selectedIds.size === 1 ? "" : "s"}? This cannot be undone.`}
+        confirmLabel="Delete"
+        variant="danger"
+        isConfirming={isBulkDeleting}
+        onConfirm={confirmBulkDelete}
+        onCancel={() => setBulkDeleteOpen(false)}
+      />
+
+      <ImageLightbox src={previewImage} onClose={() => setPreviewImage(null)} />
+
+      <PodcastIndexImportDrawer
+        open={importDrawerOpen}
+        onClose={() => setImportDrawerOpen(false)}
+        onImported={reload}
       />
     </div>
   );
