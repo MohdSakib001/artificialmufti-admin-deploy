@@ -9,7 +9,7 @@ export default function Header() {
     <header className="shrink-0 h-14 flex items-center gap-3 px-4 bg-surface border-b border-border">
       <button
         onClick={toggle}
-        className="p-2 rounded-md text-muted-foreground hover:bg-surface-hover hover:text-foreground transition-colors"
+        className="p-2 rounded-md text-muted-foreground hover:bg-surface-hover hover:text-foreground transition-colors md:hidden"
         aria-label="Toggle sidebar"
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
