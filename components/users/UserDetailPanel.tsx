@@ -5,6 +5,7 @@ import Badge from "@/components/ui/Badge";
 import Alert from "@/components/ui/Alert";
 import Spinner from "@/components/ui/Spinner";
 import { useUserDetail } from "@/hooks/users/useUserDetail";
+import PrayerSettingsSection from "@/components/prayer-settings/PrayerSettingsSection";
 import { AdminUserDetail, SubscriptionPlanId, SubscriptionStatus } from "@/services/users/user.types";
 import { formatDateTime } from "@/utils/format/date";
 
@@ -170,6 +171,7 @@ export default function UserDetailPanel({ userId }: UserDetailPanelProps) {
       <SubscriptionSection subscription={detail.subscription} />
       <UsageSection usage={detail.usage} />
       <ProfileSection profile={detail.profile} />
+      <PrayerSettingsSection userId={detail.id} />
     </div>
   );
 }
