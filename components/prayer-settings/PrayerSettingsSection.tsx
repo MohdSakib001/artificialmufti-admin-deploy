@@ -76,6 +76,15 @@ export default function PrayerSettingsSection({
             onChange={form.setSoundPref}
           />
 
+          <Input
+            type="number"
+            label="Reminder (minutes before, 0 = off)"
+            min={0}
+            max={60}
+            value={form.reminderOffset}
+            onChange={(e) => form.setReminderOffset(Number(e.target.value))}
+          />
+
           <label className="flex items-center gap-2 text-sm text-foreground cursor-pointer">
             <input
               type="checkbox"
