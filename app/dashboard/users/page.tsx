@@ -12,7 +12,18 @@ import Alert from "@/components/ui/Alert";
 import UserDetailPanel from "@/components/users/UserDetailPanel";
 import { useUsers } from "@/hooks/users/useUsers";
 import { AdminUserListItem } from "@/services/users/user.types";
+import {
+  CALC_METHOD_SHORT,
+  MADHAB_SHORT,
+  SOUND_SHORT,
+} from "@/services/prayer-settings/prayer-settings.types";
 import { formatDateTime } from "@/utils/format/date";
+
+const SOUND_BADGE: Record<string, "info" | "neutral" | "warning"> = {
+  adhan: "info",
+  beep: "neutral",
+  silent: "warning",
+};
 
 const COLUMNS: Column<AdminUserListItem>[] = [
   { key: "email", label: "Email", render: (value) => (value as string) ?? "—" },
@@ -29,6 +40,37 @@ const COLUMNS: Column<AdminUserListItem>[] = [
     render: (value) => (
       <Badge variant={value ? "success" : "warning"}>{value ? "Confirmed" : "Unconfirmed"}</Badge>
     ),
+  },
+  {
+    key: "prayer_calculation",
+    label: "Calculation",
+    render: (_value, row) => {
+      const ps = row.prayer_settings;
+      if (!ps) return <span className="text-subtle-foreground">—</span>;
+      return (
+        <div className={ps.configured ? "" : "opacity-60"}>
+          <div className="text-foreground">{CALC_METHOD_SHORT[ps.calc_method] ?? ps.calc_method}</div>
+          <div className="text-xs text-muted-foreground">
+            {MADHAB_SHORT[ps.madhab] ?? ps.madhab}
+            {!ps.configured && " · default"}
+          </div>
+        </div>
+      );
+    },
+  },
+  {
+    key: "prayer_sound",
+    label: "Sound",
+    render: (_value, row) => {
+      const ps = row.prayer_settings;
+      if (!ps) return <span className="text-subtle-foreground">—</span>;
+      if (!ps.notifications_enabled) return <Badge variant="neutral">Notifs off</Badge>;
+      return (
+        <Badge variant={SOUND_BADGE[ps.sound_pref] ?? "neutral"}>
+          {SOUND_SHORT[ps.sound_pref] ?? ps.sound_pref}
+        </Badge>
+      );
+    },
   },
   { key: "created_at", label: "Created", render: (value) => formatDateTime(value as string) },
   {
