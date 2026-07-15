@@ -1,12 +1,13 @@
 import { ButtonHTMLAttributes } from "react";
 
-type Variant = "default" | "outline" | "ghost";
+type Variant = "default" | "outline" | "ghost" | "danger";
 type Size = "sm" | "md";
 
 const variantCls: Record<Variant, string> = {
-  default: "bg-gray-900 text-white hover:bg-gray-700",
-  outline: "border border-gray-300 text-gray-700 bg-white hover:bg-gray-50",
-  ghost:   "text-gray-600 hover:bg-gray-100 hover:text-gray-900",
+  default: "bg-accent text-accent-foreground hover:opacity-90",
+  outline: "border border-border-strong text-foreground bg-surface hover:bg-surface-hover",
+  ghost:   "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
+  danger:  "bg-danger text-white hover:opacity-90",
 };
 
 const sizeCls: Record<Size, string> = {
@@ -23,7 +24,7 @@ export default function Button({ variant = "default", size = "md", className = "
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 disabled:opacity-50 disabled:pointer-events-none ${variantCls[variant]} ${sizeCls[size]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed ${variantCls[variant]} ${sizeCls[size]} ${className}`}
     >
       {children}
     </button>

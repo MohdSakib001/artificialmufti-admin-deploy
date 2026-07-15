@@ -12,14 +12,14 @@ export default function LoginPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    router.push("/dashboard");
+    router.push("/dashboard/users");
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-sm bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-        <h1 className="text-2xl font-semibold text-gray-900 mb-1">Sign in</h1>
-        <p className="text-sm text-gray-500 mb-6">Admin panel access</p>
+    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+      <div className="w-full max-w-sm bg-surface rounded-2xl border border-border shadow-sm p-8">
+        <h1 className="text-2xl font-semibold text-foreground mb-1">Sign in</h1>
+        <p className="text-sm text-muted-foreground mb-6">Admin panel access</p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <Input
             label="Email"
