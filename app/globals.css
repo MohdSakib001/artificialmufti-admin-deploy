@@ -46,6 +46,23 @@
   --info: #eff6ff;
   --info-foreground: #1d4ed8;
   --info-border: #bfdbfe;
+
+  /*
+   * Data-viz palette (see the `dataviz` skill). Categorical hues are assigned in
+   * a fixed order — never cycled — and are stepped separately for light/dark.
+   * Chart chrome (grid/axis) reuses the neutral border ramp so charts sit in the
+   * same visual system as the rest of the UI.
+   */
+  --chart-1: #2a78d6; /* blue    */
+  --chart-2: #008300; /* green   */
+  --chart-3: #e87ba4; /* magenta */
+  --chart-4: #eda100; /* yellow  */
+  --chart-5: #1baf7a; /* aqua    */
+  --chart-6: #eb6834; /* orange  */
+  --chart-7: #4a3aa7; /* violet  */
+  --chart-8: #e34948; /* red     */
+  --chart-grid: #eceef1;
+  --chart-axis: #d1d5db;
 }
 
 .dark {
@@ -84,6 +101,18 @@
   --info: rgb(59 130 246 / 0.1);
   --info-foreground: #60a5fa;
   --info-border: rgb(59 130 246 / 0.2);
+
+  /* Data-viz palette — same eight hues, stepped for the dark surface. */
+  --chart-1: #3987e5; /* blue    */
+  --chart-2: #008300; /* green   */
+  --chart-3: #d55181; /* magenta */
+  --chart-4: #c98500; /* yellow  */
+  --chart-5: #199e70; /* aqua    */
+  --chart-6: #d95926; /* orange  */
+  --chart-7: #9085e9; /* violet  */
+  --chart-8: #e66767; /* red     */
+  --chart-grid: #262626;
+  --chart-axis: #404040;
 }
 
 @theme inline {
@@ -120,6 +149,17 @@
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
   --color-info-border: var(--info-border);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
 
   --font-sans: var(--font-geist-sans);
 }

@@ -41,10 +41,20 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && !request.nextUrl.pathname.startsWith("/signin")) {
-    // no user, potentially respond by redirecting the user to the login page
+  const pathname = request.nextUrl.pathname;
+  const isAuthRoute = pathname === "/login";
+
+  if (!user && !isAuthRoute) {
+    // Not signed in — send them to the login page.
     const url = request.nextUrl.clone();
-    url.pathname = "/signin";
+    url.pathname = "/login";
+    return NextResponse.redirect(url);
+  }
+
+  if (user && isAuthRoute) {
+    // Already signed in — skip the login page.
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard/users";
     return NextResponse.redirect(url);
   }
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { createClient } from "@/utils/supabase/client";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 
@@ -9,10 +10,37 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    router.push("/dashboard/users");
+    setError(null);
+    setLoading(true);
+
+    const supabase = createClient();
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (signInError) {
+      setError(signInError.message);
+      setLoading(false);
+      return;
+    }
+
+    // Only admins may use this panel — reject everyone else before they land
+    // on a dashboard where every request would just 403.
+    if (data.user?.app_metadata?.role !== "admin") {
+      await supabase.auth.signOut();
+      setError("This account does not have admin access.");
+      setLoading(false);
+      return;
+    }
+
+    router.replace("/dashboard/users");
+    router.refresh();
   }
 
   return (
@@ -27,6 +55,7 @@ export default function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="admin@example.com"
+            autoComplete="email"
             required
           />
           <Input
@@ -35,10 +64,12 @@ export default function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
+            autoComplete="current-password"
             required
           />
-          <Button type="submit" className="w-full mt-2">
-            Sign in
+          {error && <p className="text-sm text-danger">{error}</p>}
+          <Button type="submit" className="w-full mt-2" disabled={loading}>
+            {loading ? "Signing in…" : "Sign in"}
           </Button>
         </form>
       </div>
