@@ -20,6 +20,7 @@ export interface AdminPrayerPrefs {
   offsets?: Partial<Record<PrayerKey, number>>;
   mute?: Partial<Record<PrayerKey, boolean>>;
   sound_pref?: SoundPref;
+  reminder_offset?: number;
   notifications_enabled?: boolean;
 }
 

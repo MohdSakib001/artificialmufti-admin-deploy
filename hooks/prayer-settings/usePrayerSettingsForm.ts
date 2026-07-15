@@ -64,6 +64,9 @@ export function usePrayerSettingsForm({
   const [notificationsEnabled, setNotificationsEnabled] = useState<boolean>(
     settings?.prefs?.notifications_enabled ?? true,
   );
+  const [reminderOffset, setReminderOffset] = useState<number>(
+    settings?.prefs?.reminder_offset ?? 20,
+  );
   const [offsets, setOffsets] = useState<Record<PrayerKey, number>>(
     seedOffsets(settings),
   );
@@ -77,6 +80,7 @@ export function usePrayerSettingsForm({
     setMadhab(settings?.madhab ?? "shafi");
     setSoundPref(settings?.prefs?.sound_pref ?? "adhan");
     setNotificationsEnabled(settings?.prefs?.notifications_enabled ?? true);
+    setReminderOffset(settings?.prefs?.reminder_offset ?? 20);
     setOffsets(seedOffsets(settings));
     setMute(seedMute(settings));
     setBanner(null);
@@ -103,6 +107,7 @@ export function usePrayerSettingsForm({
         ),
         mute,
         sound_pref: soundPref,
+        reminder_offset: Math.max(0, Math.min(60, Math.round(reminderOffset || 0))),
         notifications_enabled: notificationsEnabled,
       },
     };
@@ -130,6 +135,8 @@ export function usePrayerSettingsForm({
     setSoundPref,
     notificationsEnabled,
     setNotificationsEnabled,
+    reminderOffset,
+    setReminderOffset,
     offsets,
     setOffset,
     mute,
