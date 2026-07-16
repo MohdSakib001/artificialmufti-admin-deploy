@@ -17,6 +17,7 @@ import { useGrowth } from "@/hooks/analytics/useGrowth";
 import { useEngagement } from "@/hooks/analytics/useEngagement";
 import { useMonetization } from "@/hooks/analytics/useMonetization";
 import { useFeatures } from "@/hooks/analytics/useFeatures";
+import { useInsights } from "@/hooks/analytics/useInsights";
 import { useSupportHealth } from "@/hooks/analytics/useSupportHealth";
 import { useSegments } from "@/hooks/analytics/useSegments";
 import {
@@ -124,6 +125,7 @@ export default function AnalyticsPage() {
   const growth = useGrowth(seriesParams);
   const engagement = useEngagement(seriesParams);
   const monetization = useMonetization(seriesParams);
+  const insights = useInsights();
   const features = useFeatures(params);
   const support = useSupportHealth(params);
   const segments = useSegments(params);
@@ -285,6 +287,52 @@ export default function AnalyticsPage() {
               </div>
             </div>
           )}
+        </div>
+      </Section>
+
+      {/* Streaks & retention, off the global user_insights table. */}
+      <Section
+        title="Streaks & retention"
+        description="Every feature that records a streak, from the one insights table they share."
+        isLoading={insights.isLoading}
+        error={insights.error}
+        isEmpty={!insights.data || insights.data.features.length === 0}
+        footnote="A streak is live state, so these ignore the date range above. Days roll over at UTC midnight."
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead>
+              <tr className="border-b border-border text-left">
+                <th className="pb-2 font-medium text-subtle-foreground">Feature</th>
+                <th className="pb-2 font-medium text-subtle-foreground">Adopters</th>
+                <th className="pb-2 font-medium text-subtle-foreground">Adoption</th>
+                <th className="pb-2 font-medium text-subtle-foreground">Active today</th>
+                <th className="pb-2 font-medium text-subtle-foreground">Active 7d</th>
+                <th className="pb-2 font-medium text-subtle-foreground">Still active</th>
+                <th className="pb-2 font-medium text-subtle-foreground">Avg streak</th>
+                <th className="pb-2 font-medium text-subtle-foreground">Best</th>
+              </tr>
+            </thead>
+            <tbody>
+              {insights.data?.features.map((f) => (
+                <tr key={f.feature} className="border-b border-border/50 last:border-0">
+                  <td className="py-2.5 font-medium text-foreground">{f.feature}</td>
+                  <td className="py-2.5 font-mono">{formatCompact(f.adopters)}</td>
+                  <td className="py-2.5">{formatPercent(f.adoptionPct)}</td>
+                  <td className="py-2.5 font-mono">{formatCompact(f.activeToday)}</td>
+                  <td className="py-2.5 font-mono">{formatCompact(f.active7d)}</td>
+                  {/* The question this table exists for: of everyone who ever
+                      started, how many are still going this week? */}
+                  <td className="py-2.5">{formatPercent(f.stillActivePct)}</td>
+                  {/* Averaged over live streaks only — including the long-lapsed
+                      would report ~0 forever and say nothing about whether the
+                      habit sticks for anyone. */}
+                  <td className="py-2.5 font-mono">{formatNumber(f.avgCurrentStreak)}</td>
+                  <td className="py-2.5 font-mono">{formatCompact(f.bestStreak)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </Section>
 

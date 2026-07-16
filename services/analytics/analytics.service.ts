@@ -7,10 +7,12 @@ import {
   EngagementAnalytics,
   FeatureAnalytics,
   GrowthAnalytics,
+  InsightsAnalytics,
   MonetizationAnalytics,
   RawEngagement,
   RawFeatures,
   RawGrowth,
+  RawInsights,
   RawMonetization,
   RawOverview,
   RawSegments,
@@ -93,6 +95,22 @@ function mapFeatures(raw: RawFeatures): FeatureAnalytics {
   };
 }
 
+function mapInsights(raw: RawInsights): InsightsAnalytics {
+  return {
+    totalUsers: raw.total_users,
+    features: (raw.features ?? []).map((f) => ({
+      feature: f.feature,
+      adopters: f.adopters ?? 0,
+      adoptionPct: f.adoption_pct ?? 0,
+      activeToday: f.active_today ?? 0,
+      active7d: f.active_7d ?? 0,
+      avgCurrentStreak: f.avg_current_streak ?? 0,
+      bestStreak: f.best_streak ?? 0,
+      stillActivePct: f.still_active_pct ?? 0,
+    })),
+  };
+}
+
 function mapSupport(raw: RawSupport): SupportHealthAnalytics {
   return {
     ticketsByStatus: raw.tickets_by_status ?? [],
@@ -135,6 +153,13 @@ export class AnalyticsService {
   static async getFeatures(params: AnalyticsRangeParams): Promise<ApiResponse<FeatureAnalytics>> {
     const res = await Http.get<RawFeatures>(`${ANALYTICS_BASE_URL}/features`, { params });
     return mapResponse(res, mapFeatures);
+  }
+
+  static async getInsights(): Promise<ApiResponse<InsightsAnalytics>> {
+    // No range params: streaks are a live state, not a windowed count — "how many
+    // people have a run going right now" has no start date.
+    const res = await Http.get<RawInsights>(`${ANALYTICS_BASE_URL}/insights`);
+    return mapResponse(res, mapInsights);
   }
 
   static async getSupportHealth(params: AnalyticsRangeParams): Promise<ApiResponse<SupportHealthAnalytics>> {

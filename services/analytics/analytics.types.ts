@@ -103,6 +103,31 @@ export interface FeatureAnalytics {
   notificationReadRate?: number; // 0..1 fraction
 }
 
+/* ----------------------------------------------------------------- insights */
+
+/**
+ * Per-feature engagement from the global `user_insights` table.
+ *
+ * A list, not named fields: that table's design is that new features add rows, so
+ * anything here that named daily_verse/sadaqah/app_open would need editing every
+ * time one is added.
+ */
+export interface InsightFeature {
+  feature: string;
+  adopters: number;
+  adoptionPct: number; // 0..1 fraction
+  activeToday: number;
+  active7d: number;
+  avgCurrentStreak: number;
+  bestStreak: number;
+  stillActivePct: number; // 0..1 fraction
+}
+
+export interface InsightsAnalytics {
+  totalUsers?: number;
+  features: InsightFeature[];
+}
+
 /* ------------------------------------------------------------------ support */
 
 export interface SupportHealthAnalytics {
@@ -193,6 +218,20 @@ export interface RawFeatures {
   };
   tasbeeh?: { total_taps?: number; session_count?: number; user_count?: number };
   notifications?: { total?: number; read?: number; read_rate?: number }; // read_rate 0..1
+}
+
+export interface RawInsights {
+  total_users?: number;
+  features?: {
+    feature: string;
+    adopters?: number;
+    adoption_pct?: number;
+    active_today?: number;
+    active_7d?: number;
+    avg_current_streak?: number;
+    best_streak?: number;
+    still_active_pct?: number;
+  }[];
 }
 
 export interface RawSupport {
