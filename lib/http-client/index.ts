@@ -42,10 +42,26 @@ class HttpClient {
   ): Promise<ApiResponse<T>> {
     try {
       const response = await request;
+      const envelope = response.data;
+
+      // A 2xx is not automatically a success. The backend's admin controllers
+      // catch their own errors and answer with `{ success: false, error }` at
+      // HTTP 200, so trusting the status alone reported every one of those as a
+      // success with null data — which is why a panel's "the API says why it
+      // refused, show that" branch never fired and the user got a generic
+      // failure instead (e.g. the conflict message when deleting a category that
+      // still has assets).
+      if (envelope && envelope.success === false) {
+        return {
+          success: false,
+          data: null,
+          error: this.formatEnvelopeError(envelope.error),
+        };
+      }
 
       return {
         success: true,
-        data: response.data.data,
+        data: envelope?.data ?? null,
         error: null,
       };
     } catch (error: any) {
@@ -88,6 +104,20 @@ class HttpClient {
 
   async delete<R>(url: string, data?: unknown): Promise<ApiResponse<R>> {
     return this.handleResponse(this.axiosInstance.delete(url, { data }));
+  }
+
+  /**
+   * The envelope's `error` is typed `any` and is a string in practice, but some
+   * routes pass an Error or an object through — normalise rather than render
+   * "[object Object]" into an Alert.
+   */
+  private formatEnvelopeError(error: unknown): string {
+    if (typeof error === "string" && error.trim()) return error;
+    if (error && typeof error === "object" && "message" in error) {
+      const message = (error as { message?: unknown }).message;
+      if (typeof message === "string" && message.trim()) return message;
+    }
+    return "Unknown server error";
   }
 
   /**
