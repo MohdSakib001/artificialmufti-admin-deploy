@@ -26,8 +26,8 @@ interface UseNotificationSendFormOptions {
 }
 
 export function useNotificationForm({ template }: UseNotificationSendFormOptions) {
-  const [title, setTitle] = useState(template?.title ?? "");
-  const [body, setBody] = useState(template?.body ?? "");
+  const [title, setTitle] = useState(template?.title.en ?? "");
+  const [body, setBody] = useState(template?.body.en ?? "");
   const [target, setTarget] = useState<NotificationTarget>("all");
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
   const [extraData, setExtraData] = useState<KeyValuePair[]>([]);
@@ -37,8 +37,8 @@ export function useNotificationForm({ template }: UseNotificationSendFormOptions
   const { isLoading, sendNotification } = useSendNotification();
 
   useEffect(() => {
-    setTitle(template?.title ?? "");
-    setBody(template?.body ?? "");
+    setTitle(template?.title.en ?? "");
+    setBody(template?.body.en ?? "");
     setTarget("all");
     setSelectedUserIds([]);
     setExtraData([]);

@@ -25,22 +25,26 @@ export interface SadaqahEntriesListResult {
   totalPages: number;
 }
 
-/** A row of notification_pool, looked up by its `key`. */
+/** Copy keyed by language code — `{ "en": "...", "ur": "..." }`. */
+export type LocalizedText = Record<string, string>;
+
+/** One template in a slot's rotation. The cron picks by (pool_group, rotation_index). */
 export interface SadaqahReminder {
   id: string;
-  key: string;
-  title: string;
-  body: string;
+  title: LocalizedText;
+  body: LocalizedText;
+  pool_group: string;
+  rotation_index: number;
   updated_at: string;
 }
 
-/** null for a slot nobody has written — the cron uses its built-in copy. */
+/** Both slots' rotations, ordered by rotation_index. */
 export interface SadaqahReminders {
-  morning: SadaqahReminder | null;
-  evening: SadaqahReminder | null;
+  morning: SadaqahReminder[];
+  evening: SadaqahReminder[];
 }
 
 export interface UpdateSadaqahReminderPayload {
-  title: string;
-  body: string;
+  title: LocalizedText;
+  body: LocalizedText;
 }

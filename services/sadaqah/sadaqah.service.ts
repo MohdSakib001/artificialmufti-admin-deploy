@@ -25,12 +25,14 @@ export class SadaqahService {
     return Http.get<SadaqahReminders>(`${SADAQAH_BASE_URL}/reminders`);
   }
 
+  /** Addressed by (slot, position) — the same way the cron picks today's template. */
   static updateReminder(
     slot: ReminderSlot,
+    rotationIndex: number,
     payload: UpdateSadaqahReminderPayload
   ): Promise<ApiResponse<SadaqahReminder>> {
     return Http.put<UpdateSadaqahReminderPayload, SadaqahReminder>(
-      `${SADAQAH_BASE_URL}/reminders/${slot}`,
+      `${SADAQAH_BASE_URL}/reminders/${slot}/${rotationIndex}`,
       payload
     );
   }
