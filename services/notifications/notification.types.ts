@@ -2,10 +2,13 @@ export type NotificationTarget = "all" | "users";
 
 export type NotificationExtraData = Record<string, string>;
 
+/** Notification copy keyed by app_languages.code — `{ "en": "...", "ur": "..." }`. */
+export type LocalizedText = Record<string, string>;
+
 export interface NotificationTemplate {
   id: string;
-  title: string;
-  body: string;
+  title: LocalizedText;
+  body: LocalizedText;
   data: Record<string, unknown> | null;
   created_at: string;
   updated_at: string;
@@ -26,14 +29,14 @@ export interface NotificationTemplatesListResult {
 }
 
 export interface CreateNotificationTemplatePayload {
-  title: string;
-  body: string;
+  title: LocalizedText;
+  body: LocalizedText;
   data?: NotificationExtraData;
 }
 
 export interface UpdateNotificationTemplatePayload {
-  title?: string;
-  body?: string;
+  title?: LocalizedText;
+  body?: LocalizedText;
   data?: NotificationExtraData;
 }
 

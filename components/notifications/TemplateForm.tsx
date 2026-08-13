@@ -1,10 +1,10 @@
 "use client";
 
-import Input from "@/components/ui/Input";
-import Textarea from "@/components/ui/Textarea";
 import KeyValueInput from "@/components/ui/KeyValueInput";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
+import Spinner from "@/components/ui/Spinner";
+import LocalizedCopyFields from "./LocalizedCopyFields";
 import { useNotificationTemplateForm } from "@/hooks/notifications/useNotificationTemplateForm";
 import { NotificationTemplate } from "@/services/notifications/notification.types";
 
@@ -15,10 +15,11 @@ interface TemplateFormProps {
 
 export default function TemplateForm({ template, onSaved }: TemplateFormProps) {
   const {
+    languages,
+    isLoadingLanguages,
     title,
-    setTitle,
     body,
-    setBody,
+    setCopy,
     dataPairs,
     setDataPairs,
     fieldErrors,
@@ -29,24 +30,25 @@ export default function TemplateForm({ template, onSaved }: TemplateFormProps) {
     isEditing,
   } = useNotificationTemplateForm({ template, onSaved });
 
+  if (isLoadingLanguages) {
+    return (
+      <div className="flex items-center justify-center py-16">
+        <Spinner label="Loading languages" />
+      </div>
+    );
+  }
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {banner && <Alert variant={banner.variant} message={banner.message} onDismiss={dismissBanner} />}
 
-      <Input
-        label="Title"
-        placeholder="Notification title"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        error={fieldErrors.title}
-      />
-
-      <Textarea
-        label="Body"
-        placeholder="Notification message"
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-        error={fieldErrors.body}
+      <LocalizedCopyFields
+        languages={languages}
+        title={title}
+        body={body}
+        onChange={setCopy}
+        titleError={fieldErrors.title}
+        bodyError={fieldErrors.body}
       />
 
       <KeyValueInput

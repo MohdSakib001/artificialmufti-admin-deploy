@@ -12,13 +12,17 @@ import Button from "@/components/ui/Button";
 import IconButton from "@/components/ui/IconButton";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { PencilIcon, TrashIcon, PaperAirplaneIcon } from "@/components/ui/icons";
+import Tabs from "@/components/ui/Tabs";
 import TemplateForm from "@/components/notifications/TemplateForm";
+import ScheduledRemindersPanel from "@/components/notifications/ScheduledRemindersPanel";
 import SendNotificationForm from "@/components/notifications/SendNotificationForm";
 import { useNotificationTemplates } from "@/hooks/notifications/useNotificationTemplates";
 import { useNotificationTemplateDetail } from "@/hooks/notifications/useNotificationTemplateDetail";
 import { useDeleteNotificationTemplate } from "@/hooks/notifications/useDeleteNotificationTemplate";
 import { NotificationTemplate } from "@/services/notifications/notification.types";
 import { formatDateTime } from "@/utils/format/date";
+
+type NotificationsTab = "templates" | "scheduled";
 
 type DrawerState =
   | { mode: "create" }
@@ -42,6 +46,7 @@ export default function NotificationsPage() {
     reload,
   } = useNotificationTemplates();
 
+  const [tab, setTab] = useState<NotificationsTab>("templates");
   const [drawer, setDrawer] = useState<DrawerState>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<NotificationTemplate | null>(null);
@@ -69,12 +74,21 @@ export default function NotificationsPage() {
     {
       key: "title",
       label: "Title",
-      render: (value) => <span className="font-medium text-foreground">{String(value)}</span>,
+      render: (_value, row) => <span className="font-medium text-foreground">{row.title.en}</span>,
     },
     {
       key: "body",
       label: "Body",
-      render: (value) => <span className="block max-w-xs truncate">{String(value)}</span>,
+      render: (_value, row) => <span className="block max-w-xs truncate">{row.body.en}</span>,
+    },
+    {
+      key: "languages",
+      label: "Languages",
+      render: (_value, row) => (
+        <span className="font-mono text-xs uppercase text-subtle-foreground">
+          {Object.keys(row.title).join(" ")}
+        </span>
+      ),
     },
     { key: "updated_at", label: "Updated", render: (value) => formatDateTime(value as string) },
     {
@@ -105,16 +119,30 @@ export default function NotificationsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold text-foreground">Notifications</h1>
-        <div className="flex items-center gap-2">
-          <Button type="button" variant="outline" onClick={() => setDrawer({ mode: "send", template: null })}>
-            Quick Send
-          </Button>
-          <Button type="button" onClick={() => setDrawer({ mode: "create" })}>
-            + New Notification
-          </Button>
-        </div>
+        {tab === "templates" && (
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" onClick={() => setDrawer({ mode: "send", template: null })}>
+              Quick Send
+            </Button>
+            <Button type="button" onClick={() => setDrawer({ mode: "create" })}>
+              + New Notification
+            </Button>
+          </div>
+        )}
       </div>
 
+      <Tabs
+        items={[
+          { label: "Templates", value: "templates" as const },
+          { label: "Scheduled", value: "scheduled" as const },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+
+      {tab === "scheduled" && <ScheduledRemindersPanel />}
+
+      {tab === "templates" && (
       <Card>
         <div className="flex items-center gap-3 mb-4">
           <div className="flex-1 max-w-sm">
@@ -157,9 +185,11 @@ export default function NotificationsPage() {
           className="mt-4"
         />
       </Card>
+      )}
 
       <Drawer open={drawer?.mode === "create"} onClose={closeDrawer} title="New Notification">
         <TemplateForm
+          key="new"
           template={null}
           onSaved={() => {
             closeDrawer();
@@ -177,6 +207,7 @@ export default function NotificationsPage() {
           <Alert variant="error" message={editError} onDismiss={closeDrawer} />
         ) : editDetail ? (
           <TemplateForm
+            key={editDetail.id}
             template={editDetail}
             onSaved={() => {
               closeDrawer();
@@ -197,7 +228,7 @@ export default function NotificationsPage() {
       <ConfirmDialog
         open={pendingDelete !== null}
         title="Delete notification"
-        message={`Delete "${pendingDelete?.title}"? This cannot be undone.`}
+        message={`Delete "${pendingDelete?.title.en}"? This cannot be undone.`}
         confirmLabel="Delete"
         variant="danger"
         isConfirming={isDeleting}

@@ -24,3 +24,15 @@ export const MIN_BUILD_KEYS: Record<UpdatePlatform, string> = {
   ios: "min_supported_build_ios",
   android: "min_supported_build_android",
 };
+
+/**
+ * MUST match the keys AppConfigService.getSadaqahRemindersEnabled() /
+ * getDailyVerseEnabled() read on the backend. Absent means OFF — the crons
+ * default to false, so a key that has never been written sends nothing.
+ */
+export const NOTIFICATION_JOB_KEYS = {
+  sadaqah: "sadaqah_reminders_enabled",
+  dailyVerse: "daily_verse_enabled",
+} as const;
+
+export type NotificationJob = keyof typeof NOTIFICATION_JOB_KEYS;
