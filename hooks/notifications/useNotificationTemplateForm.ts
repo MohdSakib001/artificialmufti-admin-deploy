@@ -10,6 +10,7 @@ import { pairsToRecord, recordToPairs } from "@/utils/format/keyValue";
 interface FieldErrors {
   title?: string;
   body?: string;
+  link?: string;
 }
 
 interface Banner {
@@ -34,6 +35,7 @@ export function useNotificationTemplateForm({ template, onSaved }: UseNotificati
 
   const [title, setTitle] = useState<LocalizedText>(template?.title ?? {});
   const [body, setBody] = useState<LocalizedText>(template?.body ?? {});
+  const [link, setLink] = useState(template?.link ?? "");
   const [dataPairs, setDataPairs] = useState<KeyValuePair[]>(recordToPairs(template?.data));
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [banner, setBanner] = useState<Banner | null>(null);
@@ -49,6 +51,9 @@ export function useNotificationTemplateForm({ template, onSaved }: UseNotificati
     const errors: FieldErrors = {};
     if (!title.en?.trim()) errors.title = "English title is required";
     if (!body.en?.trim()) errors.body = "English body is required";
+    if (link.trim() && !link.trim().startsWith("artificialmufti://")) {
+      errors.link = "Must start with artificialmufti://";
+    }
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
@@ -63,7 +68,14 @@ export function useNotificationTemplateForm({ template, onSaved }: UseNotificati
       );
 
     setIsSubmitting(true);
-    const payload = { title: pick(title), body: pick(body), data: pairsToRecord(dataPairs) };
+    const payload = {
+      title: pick(title),
+      body: pick(body),
+      // Omitted rather than sent empty — the column is nullable and the DTO
+      // rejects a blank string.
+      ...(link.trim() ? { link: link.trim() } : {}),
+      data: pairsToRecord(dataPairs),
+    };
 
     const response = template
       ? await NotificationService.updateTemplate(template.id, payload)
@@ -88,6 +100,8 @@ export function useNotificationTemplateForm({ template, onSaved }: UseNotificati
       setTitle(next.title);
       setBody(next.body);
     },
+    link,
+    setLink,
     dataPairs,
     setDataPairs,
     fieldErrors,
