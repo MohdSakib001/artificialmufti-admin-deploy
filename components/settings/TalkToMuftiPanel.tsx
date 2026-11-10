@@ -41,6 +41,11 @@ export default function TalkToMuftiPanel() {
                 onChange={(v) => s.update("quranSearchEnabled", v)}
                 label="Quran search grounding"
               />
+              <Switch
+                checked={c.thinkingEnabled}
+                onChange={(v) => s.update("thinkingEnabled", v)}
+                label="Model thinking (adds ~1.3s before each reply)"
+              />
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
