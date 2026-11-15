@@ -36,3 +36,16 @@ export const NOTIFICATION_JOB_KEYS = {
 } as const;
 
 export type NotificationJob = keyof typeof NOTIFICATION_JOB_KEYS;
+
+export interface TalkToMuftiConfig {
+  enabled: boolean;
+  model: string;
+  voiceName: string;
+  systemInstruction: string;
+  greetingPrompt: string;
+  freeDailySessions: number;
+  paidDailySessions: number | null;
+  maxSessionSeconds: number;
+  quranSearchEnabled: boolean;
+  thinkingEnabled: boolean;
+}
