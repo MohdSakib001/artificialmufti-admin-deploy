@@ -4,8 +4,6 @@ import {
   CreateZakaatCategoryPayload,
   DeleteZakaatCategoryResult,
   UpdateZakaatCategoryPayload,
-  ZakaatAssetsListParams,
-  ZakaatAssetsListResult,
   ZakaatCategory,
 } from "./zakaat.types";
 
@@ -33,14 +31,5 @@ export class ZakaatService {
 
   static deleteCategory(id: string): Promise<ApiResponse<DeleteZakaatCategoryResult>> {
     return Http.delete<DeleteZakaatCategoryResult>(`${ZAKAAT_BASE_URL}/categories/${encodeURIComponent(id)}`);
-  }
-
-  /**
-   * Read-only by design — the API exposes no write route for user assets. These
-   * are someone's declared finances; an admin editing them would change that
-   * person's zakaat obligation with no way for them to notice.
-   */
-  static listAssets(params: ZakaatAssetsListParams): Promise<ApiResponse<ZakaatAssetsListResult>> {
-    return Http.get<ZakaatAssetsListResult>(`${ZAKAAT_BASE_URL}/assets`, { params });
   }
 }

@@ -9,24 +9,16 @@ import StatTile from "@/components/ui/charts/StatTile";
 import LineChart from "@/components/ui/charts/LineChart";
 import AreaChart from "@/components/ui/charts/AreaChart";
 import BarChart, { type BarDatum } from "@/components/ui/charts/BarChart";
-import DonutChart, { type DonutDatum } from "@/components/ui/charts/DonutChart";
 import { seriesColor } from "@/components/ui/charts/palette";
 import { useAnalyticsDateRange, DATE_RANGE_PRESETS, type DateRangePreset } from "@/hooks/analytics/useAnalyticsDateRange";
 import { useAnalyticsOverview } from "@/hooks/analytics/useAnalyticsOverview";
 import { useGrowth } from "@/hooks/analytics/useGrowth";
-import { useEngagement } from "@/hooks/analytics/useEngagement";
 import { useMonetization } from "@/hooks/analytics/useMonetization";
-import { useFeatures } from "@/hooks/analytics/useFeatures";
-import { useInsights } from "@/hooks/analytics/useInsights";
-import { useSupportHealth } from "@/hooks/analytics/useSupportHealth";
-import { useSegments } from "@/hooks/analytics/useSegments";
 import {
   AnalyticsBucket,
-  CategoryDatum,
   TimeBucketPoint,
-  categoryLabel,
 } from "@/services/analytics/analytics.types";
-import { formatCompact, formatCurrency, formatNumber, formatPercent, percentChange } from "@/utils/format/number";
+import { formatCompact, formatCurrency, formatNumber, formatPercent } from "@/utils/format/number";
 
 /* --------------------------------------------------------------- helpers */
 
@@ -54,10 +46,6 @@ function mergeTimeSeries(inputs: MergeInput[]) {
     };
   });
   return { labels, series, isEmpty: keys.length === 0 };
-}
-
-function toBars(data: CategoryDatum[] | undefined): BarDatum[] {
-  return (data ?? []).map((d) => ({ label: categoryLabel(d), value: d.count }));
 }
 
 /* --------------------------------------------------------------- Section */
@@ -123,68 +111,37 @@ export default function AnalyticsPage() {
 
   const overview = useAnalyticsOverview(params);
   const growth = useGrowth(seriesParams);
-  const engagement = useEngagement(seriesParams);
   const monetization = useMonetization(seriesParams);
-  const insights = useInsights();
-  const features = useFeatures(params);
-  const support = useSupportHealth(params);
-  const segments = useSegments(params);
 
-  const prevLabel = `vs prev ${range.days}d`;
   const o = overview.data;
-  const prev = o?.previous;
 
-  const growthSeries = mergeTimeSeries([
-    { name: "Signups", color: seriesColor(0), points: growth.data?.signups },
-    { name: "Active users", color: seriesColor(1), points: growth.data?.activeUsers },
-  ]);
-  const engagementSeries = mergeTimeSeries([
-    { name: "Questions", color: seriesColor(0), points: engagement.data?.questions },
-    { name: "Conversations", color: seriesColor(4), points: engagement.data?.conversations },
-  ]);
-  const newSubsSeries = mergeTimeSeries([
-    { name: "New subscriptions", color: seriesColor(1), points: monetization.data?.newSubs },
+  const growthCharts = [
+    { title: "Signups", points: growth.data?.signups },
+    { title: "Active users", points: growth.data?.activeUsers },
+    { title: "Questions asked", points: growth.data?.questions },
+  ].map((c) => ({ title: c.title, ...mergeTimeSeries([{ name: c.title, color: seriesColor(0), points: c.points }]) }));
+  const growthEmpty = growthCharts.every((c) => c.isEmpty);
+
+  const movementSeries = mergeTimeSeries([
+    { name: "New", color: seriesColor(0), points: monetization.data?.newSubs },
+    { name: "Churned", color: seriesColor(1), points: monetization.data?.churned },
   ]);
 
-  const planSplit: DonutDatum[] = (monetization.data?.planSplit ?? []).map((p, i) => ({
-    label: p.plan,
-    value: p.count,
-    color: seriesColor(i),
-  }));
-  const revenueBars: BarDatum[] = (monetization.data?.revenueByPlan ?? []).map((r) => ({
-    label: r.plan,
-    value: r.revenue,
-  }));
+  const planBars: BarDatum[] = (monetization.data?.planSplit ?? [])
+    .map((p) => ({ label: p.plan, value: p.count }))
+    .sort((a, b) => b.value - a.value);
+  const revenueBars: BarDatum[] = (monetization.data?.revenueByPlan ?? [])
+    .map((r) => ({ label: r.plan, value: r.revenue }))
+    .sort((a, b) => b.value - a.value);
   const conversion = monetization.data?.conversion;
 
   const monetizationEmpty =
     !monetization.data ||
-    (planSplit.length === 0 &&
-      newSubsSeries.isEmpty &&
+    (planBars.length === 0 &&
+      movementSeries.isEmpty &&
       revenueBars.length === 0 &&
       monetization.data.churn == null &&
       !conversion);
-
-  const calcMethodBars = toBars(features.data?.calcMethodDistribution);
-  const featuresEmpty =
-    !features.data ||
-    (calcMethodBars.length === 0 &&
-      features.data.prayerSettingsConfiguredPct == null &&
-      features.data.tasbeehTotalTaps == null &&
-      features.data.notificationReadRate == null);
-
-  const ticketBars = toBars(support.data?.ticketsByStatus);
-  const supportEmpty =
-    !support.data ||
-    (ticketBars.length === 0 &&
-      support.data.avgResolutionHours == null &&
-      support.data.botResolved == null &&
-      support.data.escalated == null);
-
-  const sectBars = toBars(segments.data?.bySect);
-  const madhhabBars = toBars(segments.data?.byMadhhab);
-  const experienceBars = toBars(segments.data?.byExperience);
-  const segmentsEmpty = !segments.data || (sectBars.length === 0 && madhhabBars.length === 0 && experienceBars.length === 0);
 
   return (
     <div className="space-y-8">
@@ -205,14 +162,11 @@ export default function AnalyticsPage() {
         {overview.error ? (
           <Alert variant="error" message={overview.error} onDismiss={() => {}} />
         ) : (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-            <StatTile label="Total users" value={formatNumber(o?.totalUsers)} delta={percentChange(o?.totalUsers, prev?.totalUsers)} deltaLabel={prevLabel} loading={overview.isLoading} />
-            <StatTile label="New users" value={formatNumber(o?.newUsers)} delta={percentChange(o?.newUsers, prev?.newUsers)} deltaLabel={prevLabel} loading={overview.isLoading} />
-            <StatTile label="Active subscriptions" value={formatNumber(o?.activeSubscriptions)} delta={percentChange(o?.activeSubscriptions, prev?.activeSubscriptions)} deltaLabel={prevLabel} loading={overview.isLoading} />
-            <StatTile label="Conversion rate" value={formatPercent(o?.conversionRate)} delta={percentChange(o?.conversionRate, prev?.conversionRate)} deltaLabel={prevLabel} loading={overview.isLoading} />
-            <StatTile label="Conversations" value={formatNumber(o?.totalConversations)} delta={percentChange(o?.totalConversations, prev?.totalConversations)} deltaLabel={prevLabel} loading={overview.isLoading} />
-            <StatTile label="Messages" value={formatNumber(o?.totalMessages)} delta={percentChange(o?.totalMessages, prev?.totalMessages)} deltaLabel={prevLabel} loading={overview.isLoading} />
-            <StatTile label="Questions" value={formatNumber(o?.questions)} delta={percentChange(o?.questions, prev?.questions)} deltaLabel={prevLabel} loading={overview.isLoading} />
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <StatTile label="Total users" value={formatNumber(o?.totalUsers)} loading={overview.isLoading} />
+            <StatTile label="New users" value={formatNumber(o?.newUsers)} hint="In selected range" loading={overview.isLoading} />
+            <StatTile label="Active subscriptions" value={formatNumber(o?.activeSubscriptions)} loading={overview.isLoading} />
+            <StatTile label="Free cap → paid" value={formatPercent(o?.conversionRate)} hint="All time" loading={overview.isLoading} />
           </div>
         )}
       </section>
@@ -220,197 +174,64 @@ export default function AnalyticsPage() {
       {/* Growth */}
       <Section
         title="Growth"
-        description="New signups and active users over time."
+        description="Signups, active users and questions asked over time."
+        footnote="Questions exclude incognito chats."
         isLoading={growth.isLoading}
         error={growth.error}
-        isEmpty={growthSeries.isEmpty}
+        isEmpty={growthEmpty}
       >
-        <div className="overflow-x-auto">
-          <LineChart labels={growthSeries.labels} series={growthSeries.series} valueFormat={formatCompact} />
-        </div>
-      </Section>
-
-      {/* Engagement */}
-      <Section
-        title="Engagement"
-        description="Questions asked and conversations started over time."
-        isLoading={engagement.isLoading}
-        error={engagement.error}
-        isEmpty={engagementSeries.isEmpty}
-        footnote="Engagement excludes incognito chats."
-      >
-        <div className="overflow-x-auto">
-          <LineChart labels={engagementSeries.labels} series={engagementSeries.series} valueFormat={formatCompact} />
+        <div className="grid gap-8 lg:grid-cols-3">
+          {growthCharts.map((c) => (
+            <div key={c.title}>
+              <p className="mb-3 text-sm font-medium text-foreground">{c.title}</p>
+              <div className="overflow-x-auto">
+                <AreaChart labels={c.labels} series={c.series} height={180} valueFormat={formatCompact} />
+              </div>
+            </div>
+          ))}
         </div>
       </Section>
 
       {/* Monetization */}
       <Section
         title="Monetization"
-        description="Plan mix, subscription movement, and free-cap conversion."
+        description="Free-cap conversion, subscription movement and plan mix."
         isLoading={monetization.isLoading}
         error={monetization.error}
         isEmpty={monetizationEmpty}
       >
         <div className="space-y-8">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            <StatTile label="Hit free cap" value={formatNumber(conversion?.capHit)} hint="All time" />
+            <StatTile label="Converted to paid" value={formatNumber(conversion?.paid)} hint="All time" />
+            <StatTile label="Churned" value={formatNumber(monetization.data?.churn)} hint="All time" />
+          </div>
+
+          {!movementSeries.isEmpty && (
+            <div>
+              <p className="mb-3 text-sm font-medium text-foreground">New vs churned subscriptions</p>
+              <div className="overflow-x-auto">
+                <LineChart labels={movementSeries.labels} series={movementSeries.series} height={220} valueFormat={formatCompact} />
+              </div>
+            </div>
+          )}
+
           <div className="grid gap-8 lg:grid-cols-2">
             <div>
-              <p className="mb-3 text-sm font-medium text-foreground">Plan split</p>
-              {planSplit.length > 0 ? (
-                <DonutChart data={planSplit} centerLabel="Subscribers" />
+              <p className="mb-3 text-sm font-medium text-foreground">Active subscribers by plan</p>
+              {planBars.length > 0 ? (
+                <BarChart data={planBars} valueFormat={formatNumber} />
               ) : (
                 <p className="text-sm text-subtle-foreground">No plan data.</p>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-4 self-start">
-              <StatTile label="Churn" value={formatNumber(monetization.data?.churn)} invertDelta />
-              <StatTile label="Cap → paid rate" value={formatPercent(conversion?.rate)} />
-              <StatTile label="Hit free cap" value={formatNumber(conversion?.capHit)} />
-              <StatTile label="Converted to paid" value={formatNumber(conversion?.paid)} />
-            </div>
-          </div>
-
-          {!newSubsSeries.isEmpty && (
-            <div>
-              <p className="mb-3 text-sm font-medium text-foreground">New subscriptions</p>
-              <div className="overflow-x-auto">
-                <AreaChart labels={newSubsSeries.labels} series={newSubsSeries.series} height={200} valueFormat={formatCompact} />
-              </div>
-            </div>
-          )}
-
-          {revenueBars.length > 0 && (
-            <div>
-              <p className="mb-3 text-sm font-medium text-foreground">Revenue by plan (proxy)</p>
-              <div className="overflow-x-auto">
+            {revenueBars.length > 0 && (
+              <div>
+                <p className="mb-3 text-sm font-medium text-foreground">Revenue by plan (proxy)</p>
                 <BarChart data={revenueBars} valueFormat={(n) => formatCurrency(n)} />
               </div>
-            </div>
-          )}
-        </div>
-      </Section>
-
-      {/* Streaks & retention, off the global user_insights table. */}
-      <Section
-        title="Streaks & retention"
-        description="Every feature that records a streak, from the one insights table they share."
-        isLoading={insights.isLoading}
-        error={insights.error}
-        isEmpty={!insights.data || insights.data.features.length === 0}
-        footnote="A streak is live state, so these ignore the date range above. Days roll over at UTC midnight."
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
-            <thead>
-              <tr className="border-b border-border text-left">
-                <th className="pb-2 font-medium text-subtle-foreground">Feature</th>
-                <th className="pb-2 font-medium text-subtle-foreground">Adopters</th>
-                <th className="pb-2 font-medium text-subtle-foreground">Adoption</th>
-                <th className="pb-2 font-medium text-subtle-foreground">Active today</th>
-                <th className="pb-2 font-medium text-subtle-foreground">Active 7d</th>
-                <th className="pb-2 font-medium text-subtle-foreground">Still active</th>
-                <th className="pb-2 font-medium text-subtle-foreground">Avg streak</th>
-                <th className="pb-2 font-medium text-subtle-foreground">Best</th>
-              </tr>
-            </thead>
-            <tbody>
-              {insights.data?.features.map((f) => (
-                <tr key={f.feature} className="border-b border-border/50 last:border-0">
-                  <td className="py-2.5 font-medium text-foreground">{f.feature}</td>
-                  <td className="py-2.5 font-mono">{formatCompact(f.adopters)}</td>
-                  <td className="py-2.5">{formatPercent(f.adoptionPct)}</td>
-                  <td className="py-2.5 font-mono">{formatCompact(f.activeToday)}</td>
-                  <td className="py-2.5 font-mono">{formatCompact(f.active7d)}</td>
-                  {/* The question this table exists for: of everyone who ever
-                      started, how many are still going this week? */}
-                  <td className="py-2.5">{formatPercent(f.stillActivePct)}</td>
-                  {/* Averaged over live streaks only — including the long-lapsed
-                      would report ~0 forever and say nothing about whether the
-                      habit sticks for anyone. */}
-                  <td className="py-2.5 font-mono">{formatNumber(f.avgCurrentStreak)}</td>
-                  <td className="py-2.5 font-mono">{formatCompact(f.bestStreak)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-
-      {/* Feature adoption */}
-      <Section
-        title="Feature adoption"
-        description="How the wider app surface is being used."
-        isLoading={features.isLoading}
-        error={features.error}
-        isEmpty={featuresEmpty}
-      >
-        <div className="space-y-8">
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-            <StatTile label="Prayer settings configured" value={formatPercent(features.data?.prayerSettingsConfiguredPct)} />
-            <StatTile label="Notification read rate" value={formatPercent(features.data?.notificationReadRate)} />
-            <StatTile label="Tasbeeh taps" value={formatCompact(features.data?.tasbeehTotalTaps)} />
+            )}
           </div>
-          {calcMethodBars.length > 0 && (
-            <div>
-              <p className="mb-3 text-sm font-medium text-foreground">Calculation method distribution</p>
-              <div className="overflow-x-auto">
-                <BarChart data={calcMethodBars} valueFormat={formatCompact} />
-              </div>
-            </div>
-          )}
-        </div>
-      </Section>
-
-      {/* Support health */}
-      <Section
-        title="Support health"
-        description="Ticket volume, resolution, and bot deflection."
-        isLoading={support.isLoading}
-        error={support.error}
-        isEmpty={supportEmpty}
-      >
-        <div className="space-y-8">
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-            <StatTile label="Avg resolution" value={support.data?.avgResolutionHours != null ? `${support.data.avgResolutionHours.toFixed(1)}h` : "—"} />
-            <StatTile label="Bot resolved" value={formatNumber(support.data?.botResolved)} />
-            <StatTile label="Escalated" value={formatNumber(support.data?.escalated)} />
-          </div>
-          {ticketBars.length > 0 && (
-            <div>
-              <p className="mb-3 text-sm font-medium text-foreground">Tickets by status</p>
-              <div className="overflow-x-auto">
-                <BarChart data={ticketBars} valueFormat={formatNumber} />
-              </div>
-            </div>
-          )}
-        </div>
-      </Section>
-
-      {/* Audience segments */}
-      <Section
-        title="Audience segments"
-        description="User distribution by sect, madhhab, and experience level."
-        isLoading={segments.isLoading}
-        error={segments.error}
-        isEmpty={segmentsEmpty}
-      >
-        <div className="grid gap-8 lg:grid-cols-3">
-          {[
-            { title: "By sect", bars: sectBars },
-            { title: "By madhhab", bars: madhhabBars },
-            { title: "By experience", bars: experienceBars },
-          ].map((group) => (
-            <div key={group.title}>
-              <p className="mb-3 text-sm font-medium text-foreground">{group.title}</p>
-              {group.bars.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <BarChart data={group.bars} rowHeight={30} valueFormat={formatCompact} />
-                </div>
-              ) : (
-                <p className="text-sm text-subtle-foreground">No data.</p>
-              )}
-            </div>
-          ))}
         </div>
       </Section>
     </div>
