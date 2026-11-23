@@ -12,6 +12,7 @@ import Alert from "@/components/ui/Alert";
 import RadioGroup from "@/components/ui/RadioGroup";
 import CopyButton from "@/components/ui/CopyButton";
 import TicketRepliesPanel from "@/components/support-tickets/TicketRepliesPanel";
+import SupportHealthPanel from "@/components/support-tickets/SupportHealthPanel";
 import { useTickets, type TicketStatusFilter } from "@/hooks/support-tickets/useTickets";
 import { useTicketCounts } from "@/hooks/support-tickets/useTicketCounts";
 import { useTicketDetail } from "@/hooks/support-tickets/useTicketDetail";
@@ -114,6 +115,8 @@ export default function SupportTicketsPage() {
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold text-foreground">Support Tickets</h1>
       </div>
+
+      <SupportHealthPanel />
 
       <Card>
         <div className="flex flex-wrap items-center gap-3 mb-4">
