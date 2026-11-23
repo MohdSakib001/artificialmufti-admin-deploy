@@ -1,5 +1,3 @@
-import { AdminUserPrayerSummary } from "@/services/prayer-settings/prayer-settings.types";
-
 export interface AdminUserListItem {
   id: string;
   email: string | null;
@@ -7,7 +5,6 @@ export interface AdminUserListItem {
   created_at: string;
   last_sign_in_at: string | null;
   confirmed: boolean;
-  prayer_settings?: AdminUserPrayerSummary;
 }
 
 export interface AdminUsersListParams {
