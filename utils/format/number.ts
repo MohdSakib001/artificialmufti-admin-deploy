@@ -49,14 +49,3 @@ export function formatCurrency(
   }).format(value);
 }
 
-/**
- * Signed percentage change of `current` vs `previous`, in percentage points
- * (e.g. 12.5 for +12.5%). Returns null when it cannot be computed.
- */
-export function percentChange(
-  current: number | null | undefined,
-  previous: number | null | undefined
-): number | null {
-  if (isNil(current) || isNil(previous) || previous === 0) return null;
-  return ((current - previous) / previous) * 100;
-}

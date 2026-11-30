@@ -1,5 +1,6 @@
 "use client";
 
+import Input from "@/components/ui/Input";
 import KeyValueInput from "@/components/ui/KeyValueInput";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
@@ -20,6 +21,8 @@ export default function TemplateForm({ template, onSaved }: TemplateFormProps) {
     title,
     body,
     setCopy,
+    link,
+    setLink,
     dataPairs,
     setDataPairs,
     fieldErrors,
@@ -49,6 +52,14 @@ export default function TemplateForm({ template, onSaved }: TemplateFormProps) {
         onChange={setCopy}
         titleError={fieldErrors.title}
         bodyError={fieldErrors.body}
+      />
+
+      <Input
+        label="Link (optional)"
+        placeholder="artificialmufti://sadaqah-reminder"
+        value={link}
+        onChange={(e) => setLink(e.target.value)}
+        error={fieldErrors.link}
       />
 
       <KeyValueInput

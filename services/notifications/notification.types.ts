@@ -9,6 +9,8 @@ export interface NotificationTemplate {
   id: string;
   title: LocalizedText;
   body: LocalizedText;
+  /** Where tapping it opens — `artificialmufti://...`. */
+  link: string | null;
   data: Record<string, unknown> | null;
   created_at: string;
   updated_at: string;
@@ -31,12 +33,14 @@ export interface NotificationTemplatesListResult {
 export interface CreateNotificationTemplatePayload {
   title: LocalizedText;
   body: LocalizedText;
+  link?: string;
   data?: NotificationExtraData;
 }
 
 export interface UpdateNotificationTemplatePayload {
   title?: LocalizedText;
   body?: LocalizedText;
+  link?: string;
   data?: NotificationExtraData;
 }
 
