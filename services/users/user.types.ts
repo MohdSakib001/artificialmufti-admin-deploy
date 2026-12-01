@@ -54,11 +54,8 @@ export interface ChatSubscription {
 }
 
 export interface ChatUsage {
-  user_id: string;
-  lifetime_count: number;
   day_key: string;
   day_count: number;
-  updated_at: string;
 }
 
 export interface AdminUserDetail extends AdminUserListItem {
