@@ -98,14 +98,6 @@ export default function TalkToMuftiPanel() {
             </div>
 
             <Textarea
-              label="Persona (system instruction)"
-              rows={14}
-              value={c.systemInstruction}
-              onChange={(e) => s.update("systemInstruction", e.target.value)}
-              error={s.errors.systemInstruction}
-            />
-
-            <Textarea
               label="Greeting prompt (sent so the Mufti speaks first; empty = waits for the user)"
               rows={3}
               value={c.greetingPrompt}

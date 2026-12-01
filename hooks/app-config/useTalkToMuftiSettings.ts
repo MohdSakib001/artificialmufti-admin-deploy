@@ -19,7 +19,6 @@ function validate(config: TalkToMuftiConfig): FieldErrors {
   const errors: FieldErrors = {};
   if (!config.model.trim()) errors.model = "Required";
   if (!config.voiceName.trim()) errors.voiceName = "Required";
-  if (!config.systemInstruction.trim()) errors.systemInstruction = "Required";
   if (!isWholeNumber(config.freeDailySessions, 0, 100)) errors.freeDailySessions = "Whole number, 0–100";
   if (config.paidDailySessions !== null && !isWholeNumber(config.paidDailySessions, 0, 1000)) {
     errors.paidDailySessions = "Whole number, 0–1000, or empty for unlimited";

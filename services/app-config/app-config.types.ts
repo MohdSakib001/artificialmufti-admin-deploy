@@ -41,7 +41,6 @@ export interface TalkToMuftiConfig {
   enabled: boolean;
   model: string;
   voiceName: string;
-  systemInstruction: string;
   greetingPrompt: string;
   freeDailySessions: number;
   paidDailySessions: number | null;
