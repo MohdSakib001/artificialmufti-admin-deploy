@@ -95,9 +95,7 @@ function UsageSection({ usage }: { usage: AdminUserDetail["usage"] }) {
 
   return (
     <DetailSection title="Usage">
-      <DetailRow label="Lifetime messages" value={usage.lifetime_count} />
       <DetailRow label={`Messages on ${usage.day_key}`} value={usage.day_count} />
-      <DetailRow label="Last updated" value={formatDateTime(usage.updated_at)} />
     </DetailSection>
   );
 }
