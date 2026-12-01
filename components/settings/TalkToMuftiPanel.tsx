@@ -37,11 +37,6 @@ export default function TalkToMuftiPanel() {
             <div className="flex flex-wrap gap-6">
               <Switch checked={c.enabled} onChange={(v) => s.update("enabled", v)} label="Feature enabled" />
               <Switch
-                checked={c.quranSearchEnabled}
-                onChange={(v) => s.update("quranSearchEnabled", v)}
-                label="Quran search grounding"
-              />
-              <Switch
                 checked={c.thinkingEnabled}
                 onChange={(v) => s.update("thinkingEnabled", v)}
                 label="Model thinking (adds ~1.3s before each reply)"
@@ -101,14 +96,6 @@ export default function TalkToMuftiPanel() {
                 ))}
               </datalist>
             </div>
-
-            <Textarea
-              label="Persona (system instruction)"
-              rows={14}
-              value={c.systemInstruction}
-              onChange={(e) => s.update("systemInstruction", e.target.value)}
-              error={s.errors.systemInstruction}
-            />
 
             <Textarea
               label="Greeting prompt (sent so the Mufti speaks first; empty = waits for the user)"
