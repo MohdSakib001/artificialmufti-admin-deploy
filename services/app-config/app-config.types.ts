@@ -46,6 +46,5 @@ export interface TalkToMuftiConfig {
   freeDailySessions: number;
   paidDailySessions: number | null;
   maxSessionSeconds: number;
-  quranSearchEnabled: boolean;
   thinkingEnabled: boolean;
 }
