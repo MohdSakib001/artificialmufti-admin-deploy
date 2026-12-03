@@ -1,6 +1,7 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, Suspense } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Card from "@/components/ui/Card";
 import Tabs from "@/components/ui/Tabs";
 import Spinner from "@/components/ui/Spinner";
@@ -8,17 +9,16 @@ import Alert from "@/components/ui/Alert";
 import StatTile from "@/components/ui/charts/StatTile";
 import LineChart from "@/components/ui/charts/LineChart";
 import AreaChart from "@/components/ui/charts/AreaChart";
-import BarChart, { type BarDatum } from "@/components/ui/charts/BarChart";
 import { seriesColor } from "@/components/ui/charts/palette";
 import { useAnalyticsDateRange, DATE_RANGE_PRESETS, type DateRangePreset } from "@/hooks/analytics/useAnalyticsDateRange";
 import { useAnalyticsOverview } from "@/hooks/analytics/useAnalyticsOverview";
 import { useGrowth } from "@/hooks/analytics/useGrowth";
-import { useMonetization } from "@/hooks/analytics/useMonetization";
+import { useFunnel } from "@/hooks/analytics/usePaidUsers";
 import {
   AnalyticsBucket,
   TimeBucketPoint,
 } from "@/services/analytics/analytics.types";
-import { formatCompact, formatCurrency, formatNumber, formatPercent } from "@/utils/format/number";
+import { formatCompact, formatNumber } from "@/utils/format/number";
 
 /* --------------------------------------------------------------- helpers */
 
@@ -50,190 +50,113 @@ function mergeTimeSeries(inputs: MergeInput[]) {
 
 /* --------------------------------------------------------------- Section */
 
-interface SectionProps {
-  title: string;
-  description?: string;
-  isLoading: boolean;
-  error: string | null;
-  isEmpty: boolean;
-  footnote?: string;
-  action?: ReactNode;
-  children: ReactNode;
-}
-
-function Section({ title, description, isLoading, error, isEmpty, footnote, action, children }: SectionProps) {
+function Panel({ isLoading, error, isEmpty, children }: { isLoading: boolean; error: string | null; isEmpty: boolean; children: ReactNode }) {
   return (
     <Card>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold text-foreground">{title}</h2>
-          {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
+      {error ? (
+        <Alert variant="error" message={error} onDismiss={() => {}} />
+      ) : isLoading ? (
+        <div className="flex min-h-[220px] items-center justify-center">
+          <Spinner />
         </div>
-        {action}
-      </div>
-
-      <div className="mt-5">
-        {error ? (
-          <Alert variant="error" message={error} onDismiss={() => {}} />
-        ) : isLoading ? (
-          <div className="flex min-h-[220px] items-center justify-center">
-            <Spinner label={`Loading ${title.toLowerCase()}`} />
-          </div>
-        ) : isEmpty ? (
-          <div className="flex min-h-[160px] items-center justify-center text-sm text-subtle-foreground">
-            No data for this range.
-          </div>
-        ) : (
-          children
-        )}
-      </div>
-
-      {footnote && !error && <p className="mt-4 text-xs text-subtle-foreground">{footnote}</p>}
+      ) : isEmpty ? (
+        <div className="flex min-h-[160px] items-center justify-center text-sm text-subtle-foreground">No data for this range.</div>
+      ) : (
+        children
+      )}
     </Card>
   );
 }
 
-function SectionLabel({ children }: { children: ReactNode }) {
+function Chart({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-3">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-subtle-foreground">{children}</h3>
-      <span className="h-px flex-1 bg-border" />
+    <div>
+      <p className="mb-3 text-sm font-medium text-foreground">{title}</p>
+      <div className="overflow-x-auto">{children}</div>
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ page */
 
+const VIEWS = [
+  { value: "overview", label: "Overview" },
+  { value: "funnel", label: "Funnel" },
+] as const;
+
+type View = (typeof VIEWS)[number]["value"];
+
 export default function AnalyticsPage() {
+  return (
+    <Suspense>
+      <AnalyticsContent />
+    </Suspense>
+  );
+}
+
+function AnalyticsContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const tabParam = useSearchParams().get("tab");
+  const view: View = VIEWS.some((v) => v.value === tabParam) ? (tabParam as View) : "overview";
+  const setView = (next: View) => router.replace(next === "overview" ? pathname : `${pathname}?tab=${next}`);
   const range = useAnalyticsDateRange();
   const params = { start: range.start, end: range.end };
-  const seriesParams = { start: range.start, end: range.end, bucket: range.bucket as AnalyticsBucket };
 
   const overview = useAnalyticsOverview(params);
-  const growth = useGrowth(seriesParams);
-  const monetization = useMonetization(seriesParams);
+  const growth = useGrowth({ ...params, bucket: range.bucket as AnalyticsBucket });
+  const funnel = useFunnel(params);
 
   const o = overview.data;
-
-  const growthCharts = [
-    { title: "Signups", points: growth.data?.signups },
-    { title: "Active users", points: growth.data?.activeUsers },
-    { title: "Questions asked", points: growth.data?.questions },
-  ].map((c) => ({ title: c.title, ...mergeTimeSeries([{ name: c.title, color: seriesColor(0), points: c.points }]) }));
-  const growthEmpty = growthCharts.every((c) => c.isEmpty);
-
-  const movementSeries = mergeTimeSeries([
-    { name: "New", color: seriesColor(0), points: monetization.data?.newSubs },
-    { name: "Churned", color: seriesColor(1), points: monetization.data?.churned },
+  const single = (name: string, points?: Parameters<typeof mergeTimeSeries>[0][number]["points"]) =>
+    mergeTimeSeries([{ name, color: seriesColor(0), points }]);
+  const signups = single("Signups", growth.data?.signups);
+  const active = single("Active users", growth.data?.activeUsers);
+  const funnelPoints = (key: "asked" | "hit_paywall" | "paid") =>
+    (funnel.data?.days ?? []).map((d) => ({ bucket: d.bucket, count: d[key] }));
+  const flow = mergeTimeSeries([
+    { name: "Asked a question", color: seriesColor(0), points: funnelPoints("asked") },
+    { name: "Saw paywall", color: seriesColor(1), points: funnelPoints("hit_paywall") },
+    { name: "Paid", color: seriesColor(2), points: funnelPoints("paid") },
   ]);
 
-  const planBars: BarDatum[] = (monetization.data?.planSplit ?? [])
-    .map((p) => ({ label: p.plan, value: p.count }))
-    .sort((a, b) => b.value - a.value);
-  const revenueBars: BarDatum[] = (monetization.data?.revenueByPlan ?? [])
-    .map((r) => ({ label: r.plan, value: r.revenue }))
-    .sort((a, b) => b.value - a.value);
-  const conversion = monetization.data?.conversion;
-
-  const monetizationEmpty =
-    !monetization.data ||
-    (planBars.length === 0 &&
-      movementSeries.isEmpty &&
-      revenueBars.length === 0 &&
-      monetization.data.churn == null &&
-      !conversion);
-
   return (
-    <div className="space-y-8">
-      {/* Header + global date range */}
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-foreground">Analytics</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {range.start} – {range.end}
-          </p>
-        </div>
+        <h1 className="text-xl font-semibold text-foreground">Analytics</h1>
         <Tabs<DateRangePreset> items={DATE_RANGE_PRESETS} value={range.preset} onChange={range.setPreset} />
       </div>
 
-      {/* Overview KPI row */}
-      <section className="space-y-4">
-        <SectionLabel>Overview</SectionLabel>
-        {overview.error ? (
-          <Alert variant="error" message={overview.error} onDismiss={() => {}} />
-        ) : (
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <Tabs<View> items={[...VIEWS]} value={view} onChange={setView} />
+
+      {view === "overview" && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-3 gap-4">
             <StatTile label="Total users" value={formatNumber(o?.totalUsers)} loading={overview.isLoading} />
-            <StatTile label="New users" value={formatNumber(o?.newUsers)} hint="In selected range" loading={overview.isLoading} />
-            <StatTile label="Active subscriptions" value={formatNumber(o?.activeSubscriptions)} loading={overview.isLoading} />
-            <StatTile label="Free cap → paid" value={formatPercent(o?.conversionRate)} hint="All time" loading={overview.isLoading} />
+            <StatTile label="New users" value={formatNumber(o?.newUsers)} loading={overview.isLoading} />
+            <StatTile label="Paying now" value={formatNumber(o?.activeSubscriptions)} loading={overview.isLoading} />
           </div>
-        )}
-      </section>
-
-      {/* Growth */}
-      <Section
-        title="Growth"
-        description="Signups, active users and questions asked over time."
-        footnote="Questions exclude incognito chats."
-        isLoading={growth.isLoading}
-        error={growth.error}
-        isEmpty={growthEmpty}
-      >
-        <div className="grid gap-8 lg:grid-cols-3">
-          {growthCharts.map((c) => (
-            <div key={c.title}>
-              <p className="mb-3 text-sm font-medium text-foreground">{c.title}</p>
-              <div className="overflow-x-auto">
-                <AreaChart labels={c.labels} series={c.series} height={180} valueFormat={formatCompact} />
-              </div>
+          <Panel isLoading={growth.isLoading} error={growth.error} isEmpty={signups.isEmpty && active.isEmpty}>
+            <div className="grid gap-8 lg:grid-cols-2">
+              <Chart title="Signups">
+                <AreaChart labels={signups.labels} series={signups.series} height={200} valueFormat={formatCompact} />
+              </Chart>
+              <Chart title="Active users">
+                <AreaChart labels={active.labels} series={active.series} height={200} valueFormat={formatCompact} />
+              </Chart>
             </div>
-          ))}
+          </Panel>
         </div>
-      </Section>
+      )}
 
-      {/* Monetization */}
-      <Section
-        title="Monetization"
-        description="Free-cap conversion, subscription movement and plan mix."
-        isLoading={monetization.isLoading}
-        error={monetization.error}
-        isEmpty={monetizationEmpty}
-      >
-        <div className="space-y-8">
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-            <StatTile label="Hit free cap" value={formatNumber(conversion?.capHit)} hint="All time" />
-            <StatTile label="Converted to paid" value={formatNumber(conversion?.paid)} hint="All time" />
-            <StatTile label="Churned" value={formatNumber(monetization.data?.churn)} hint="All time" />
-          </div>
-
-          {!movementSeries.isEmpty && (
-            <div>
-              <p className="mb-3 text-sm font-medium text-foreground">New vs churned subscriptions</p>
-              <div className="overflow-x-auto">
-                <LineChart labels={movementSeries.labels} series={movementSeries.series} height={220} valueFormat={formatCompact} />
-              </div>
-            </div>
-          )}
-
-          <div className="grid gap-8 lg:grid-cols-2">
-            <div>
-              <p className="mb-3 text-sm font-medium text-foreground">Active subscribers by plan</p>
-              {planBars.length > 0 ? (
-                <BarChart data={planBars} valueFormat={formatNumber} />
-              ) : (
-                <p className="text-sm text-subtle-foreground">No plan data.</p>
-              )}
-            </div>
-            {revenueBars.length > 0 && (
-              <div>
-                <p className="mb-3 text-sm font-medium text-foreground">Revenue by plan (proxy)</p>
-                <BarChart data={revenueBars} valueFormat={(n) => formatCurrency(n)} />
-              </div>
-            )}
-          </div>
+      {view === "funnel" && (
+        <div className="space-y-4">
+          <StatTile label="Total paid" value={formatNumber(funnel.data?.total_paid)} loading={funnel.isLoading} />
+          <Panel isLoading={funnel.isLoading} error={funnel.error} isEmpty={flow.isEmpty}>
+            <LineChart labels={flow.labels} series={flow.series} height={260} valueFormat={formatCompact} />
+          </Panel>
         </div>
-      </Section>
+      )}
     </div>
   );
 }
