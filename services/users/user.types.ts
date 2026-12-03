@@ -5,12 +5,18 @@ export interface AdminUserListItem {
   created_at: string;
   last_sign_in_at: string | null;
   confirmed: boolean;
+  is_guest: boolean;
+  last_seen_at?: string | null;
+  country_code?: string | null;
 }
+
+export type UserTab = "all" | "confirmed" | "guests";
 
 export interface AdminUsersListParams {
   page?: number;
   pageSize?: number;
   search?: string;
+  tab?: UserTab;
 }
 
 export interface AdminUsersListResult {
@@ -18,6 +24,7 @@ export interface AdminUsersListResult {
   page: number;
   pageSize: number;
   total: number;
+  counts: Record<UserTab, number>;
 }
 
 export type SubscriptionPlanId = "FREE" | "LITE_DAILY" | "UNLIMITED";

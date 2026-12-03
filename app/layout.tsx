@@ -7,8 +7,9 @@ import { themeInitScript } from "@/lib/theme/constants";
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Admin Panel",
-  description: "Admin panel",
+  title: { default: "Artificial Mufti Admin", template: "%s | Artificial Mufti Admin" },
+  description: "Artificial Mufti admin panel",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
