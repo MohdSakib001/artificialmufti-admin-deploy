@@ -46,8 +46,9 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm bg-surface rounded-2xl border border-border shadow-sm p-8">
-        <h1 className="text-2xl font-semibold text-foreground mb-1">Sign in</h1>
-        <p className="text-sm text-muted-foreground mb-6">Admin panel access</p>
+        <img src="/brand/app-icon.png" alt="" width={48} height={48} className="mb-5 h-12 w-12 rounded-xl" />
+        <h1 className="text-2xl font-semibold text-foreground mb-1">Artificial Mufti</h1>
+        <p className="text-sm text-muted-foreground mb-6">Sign in to the admin panel</p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <Input
             label="Email"

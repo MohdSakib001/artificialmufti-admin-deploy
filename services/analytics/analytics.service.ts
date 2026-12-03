@@ -6,6 +6,8 @@ import {
   AnalyticsSeriesParams,
   GrowthAnalytics,
   MonetizationAnalytics,
+  PaidUsersAnalytics,
+  FunnelAnalytics,
   RawGrowth,
   RawMonetization,
   RawOverview,
@@ -96,5 +98,13 @@ export class AnalyticsService {
   static async getSupportHealth(): Promise<ApiResponse<SupportHealthAnalytics>> {
     const res = await Http.get<RawSupport>(`${ANALYTICS_BASE_URL}/support`);
     return mapResponse(res, mapSupport);
+  }
+
+  static getPaidUsers(params: AnalyticsRangeParams): Promise<ApiResponse<PaidUsersAnalytics>> {
+    return Http.get<PaidUsersAnalytics>(`${ANALYTICS_BASE_URL}/paid-users`, { params });
+  }
+
+  static getFunnel(params: AnalyticsRangeParams): Promise<ApiResponse<FunnelAnalytics>> {
+    return Http.get<FunnelAnalytics>(`${ANALYTICS_BASE_URL}/funnel`, { params });
   }
 }

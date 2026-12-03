@@ -7,6 +7,7 @@ import Spinner from "@/components/ui/Spinner";
 import { useUserDetail } from "@/hooks/users/useUserDetail";
 import { AdminUserDetail, SubscriptionPlanId, SubscriptionStatus } from "@/services/users/user.types";
 import { formatDateTime } from "@/utils/format/date";
+import CountryFlag from "@/components/ui/CountryFlag";
 
 interface UserDetailPanelProps {
   userId: string | null;
@@ -155,14 +156,21 @@ export default function UserDetailPanel({ userId }: UserDetailPanelProps) {
 
       <div className="flex flex-wrap gap-2">
         <Badge variant={detail.role.toLowerCase() === "admin" ? "info" : "neutral"}>{detail.role}</Badge>
-        <Badge variant={detail.confirmed ? "success" : "warning"}>
-          {detail.confirmed ? "Confirmed" : "Unconfirmed"}
-        </Badge>
+        {detail.is_guest ? (
+          <Badge variant="neutral">Guest</Badge>
+        ) : (
+          <Badge variant={detail.confirmed ? "success" : "warning"}>
+            {detail.confirmed ? "Confirmed" : "Unconfirmed"}
+          </Badge>
+        )}
       </div>
 
       <DetailSection title="Account">
         <DetailRow label="Created" value={formatDateTime(detail.created_at)} />
         <DetailRow label="Last sign-in" value={formatDateTime(detail.last_sign_in_at, "Never")} />
+        <DetailRow label="Last seen" value={formatDateTime(detail.profile?.last_seen_at, "Not recorded yet")} />
+        <DetailRow label="Country" value={<CountryFlag code={detail.profile?.country_code} />} />
+        <DetailRow label="Timezone" value={detail.profile?.timezone ?? "—"} />
       </DetailSection>
 
       <SubscriptionSection subscription={detail.subscription} />

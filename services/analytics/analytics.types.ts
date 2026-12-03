@@ -170,3 +170,30 @@ export function categoryLabel(datum: CategoryDatum): string {
     "—"
   );
 }
+
+export type AutoRenew = "on" | "off" | "billing_issue";
+
+export interface PaidUser {
+  user_id: string;
+  email: string | null;
+  is_guest: boolean;
+  plan_id: "LITE_DAILY" | "UNLIMITED";
+  status: string;
+  provider: "ios" | "android" | "unknown";
+  price_amount: number | null;
+  currency_code: string | null;
+  country_code: string | null;
+  current_period_end: string | null;
+  created_at: string;
+  auto_renew: AutoRenew;
+  is_test: boolean;
+}
+
+export interface PaidUsersAnalytics {
+  users: PaidUser[];
+}
+
+export interface FunnelAnalytics {
+  total_paid: number;
+  days: { bucket: string; asked: number; hit_paywall: number; paid: number }[];
+}
